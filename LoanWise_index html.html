@@ -1,0 +1,3428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoanWise – Smart EMI & Loan Advisor</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --navy-900: #0b2239;
+      --navy-800: #13365b;
+      --navy-700: #1d4e89;
+      --blue-accent: #2563eb;
+      --blue-soft: #eff6ff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --green-700: #15803d;
+      --green-600: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --amber-700: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --red-700: #b91c1c;
+      --red-600: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(11, 34, 57, 0.08);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--blue-accent);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .currency-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .currency-select option {
+      color: var(--text-primary);
+      background: #ffffff;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tabs {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 13px 13px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--navy-800);
+      background: var(--bg-subtle);
+    }
+
+    .tab-btn.active {
+      color: var(--navy-800);
+      border-bottom-color: var(--navy-800);
+      background: var(--blue-soft);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .grid-equal-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .input-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(29, 78, 137, 0.12);
+    }
+
+    .input-prefix, .input-suffix {
+      padding: 9px 11px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.88rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .input-suffix {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .num-input, .text-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 9px 12px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      background: transparent;
+    }
+
+    .text-input {
+      font-weight: 500;
+    }
+
+    .range-slider {
+      width: 100%;
+      margin-top: 8px;
+      accent-color: var(--navy-800);
+      cursor: pointer;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .toggle-pill button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-pill button.active {
+      background: var(--navy-800);
+      color: #ffffff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: var(--navy-800);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-900);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--navy-800);
+      border-color: #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--navy-700);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--red-600);
+      border-color: var(--red-border);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--red-bg);
+    }
+
+    .emi-hero {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .emi-hero.green-hero {
+      background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+    }
+
+    .emi-hero-label {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .emi-hero-value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+
+    .kpi-label {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-val {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-top: 4px;
+    }
+
+    .kpi-val.interest-color { color: var(--red-600); }
+    .kpi-val.principal-color { color: var(--navy-800); }
+    .kpi-val.green-color { color: var(--green-700); }
+
+    .status-banner {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .status-banner.green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-700);
+    }
+
+    .status-banner.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-700);
+    }
+
+    .status-banner.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-700);
+    }
+
+    .status-banner.navy {
+      background: var(--blue-soft);
+      border-color: #bfdbfe;
+      color: var(--navy-900);
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .green .status-dot { background: var(--green-600); }
+    .amber .status-dot { background: #d97706; }
+    .red .status-dot { background: var(--red-600); }
+    .navy .status-dot { background: var(--navy-700); }
+
+    .disclaimer-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--navy-700);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 14px;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 180px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .chart-svg-container {
+      width: 100%;
+      position: relative;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      box-shadow: var(--shadow-md);
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.91rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .compare-table th {
+      background: var(--bg-subtle);
+      color: var(--navy-900);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green-700);
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber-700);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-red {
+      background: var(--red-bg);
+      color: var(--red-700);
+      border: 1px solid var(--red-border);
+    }
+
+    .badge-navy {
+      background: var(--blue-soft);
+      color: var(--navy-800);
+      border: 1px solid #bfdbfe;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .health-score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .score-breakdown-list {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .score-factor-row {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .score-factor-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .mini-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: var(--navy-700);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 500px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .schedule-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 11px 14px;
+      text-align: right;
+      font-weight: 600;
+      z-index: 5;
+    }
+
+    .schedule-table thead th:first-child {
+      text-align: left;
+    }
+
+    .schedule-table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .schedule-table tbody td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    .schedule-table tbody tr:nth-child(even) {
+      background: var(--bg-subtle);
+    }
+
+    .schedule-table tbody tr:hover {
+      background: var(--blue-soft);
+    }
+
+    .select-filter {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      background: #ffffff;
+    }
+
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .edu-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy-800);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .edu-card h3 {
+      color: var(--navy-900);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .edu-card p {
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+      margin-bottom: 10px;
+    }
+
+    .edu-example {
+      background: var(--blue-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--navy-900);
+    }
+
+    .bank-form-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-error {
+      color: var(--red-600);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .app-footer {
+      max-width: 1240px;
+      margin: 0 auto 30px;
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .bank-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal-2, .charts-row {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .bank-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .topbar, .nav-bar, .btn-row, .table-controls {
+        display: none !important;
+      }
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+      }
+      .card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">LW</div>
+        <div>
+          <div class="brand-title">LoanWise – Smart EMI &amp; Loan Advisor</div>
+          <div class="brand-subtitle">Transparent loan planning before you borrow</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <select id="currencySelect" class="currency-select" aria-label="Select Currency">
+          <option value="INR" selected>₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="GBP">£ GBP</option>
+        </select>
+        <button id="printSummaryBtn" class="btn-header" type="button">Print Report</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="Application Sections">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="calculator" type="button">EMI Calculator &amp; Dashboard</button>
+      <button class="tab-btn" data-tab="prepayment" type="button">Loan Prepayment</button>
+      <button class="tab-btn" data-tab="compare" type="button">Loan Comparison</button>
+      <button class="tab-btn" data-tab="banks" type="button">Bank Loan Offers</button>
+      <button class="tab-btn" data-tab="eligibility" type="button">Loan Eligibility</button>
+      <button class="tab-btn" data-tab="affordability" type="button">Salary &amp; Health Score</button>
+      <button class="tab-btn" data-tab="schedule" type="button">Repayment Schedule</button>
+      <button class="tab-btn" data-tab="education" type="button">Learn Loan Basics</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- EMI CALCULATOR & DASHBOARD -->
+    <section id="tab-calculator" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Loan Parameters</h2>
+              <p class="card-subtitle">Enter loan terms from your lender to compute exact reducing-balance EMI</p>
+            </div>
+            <button id="resetCalcBtn" class="btn btn-secondary btn-sm" type="button">Reset</button>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="loanAmountInput">Loan Amount</label>
+              <span class="badge badge-navy" id="amountBadge">Principal</span>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="loanAmountInput" class="num-input" min="1000" max="100000000" step="5000" value="500000" />
+            </div>
+            <input type="range" id="loanAmountSlider" class="range-slider" min="10000" max="10000000" step="10000" value="500000" />
+            <div class="range-bounds">
+              <span id="amountMinLabel">₹10,000</span>
+              <span id="amountMaxLabel">₹1,00,00,000</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="interestRateInput">Annual Interest Rate</label>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Reducing balance p.a.</span>
+            </div>
+            <div class="input-wrapper">
+              <input type="number" id="interestRateInput" class="num-input" min="0" max="40" step="0.1" value="9.5" />
+              <span class="input-suffix">% p.a.</span>
+            </div>
+            <input type="range" id="interestRateSlider" class="range-slider" min="1" max="25" step="0.1" value="9.5" />
+            <div class="range-bounds">
+              <span>1%</span>
+              <span>25%</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="tenureInput">Loan Tenure</label>
+              <div class="toggle-pill" role="group" aria-label="Tenure Unit">
+                <button type="button" id="unitYearsBtn" class="active">Years</button>
+                <button type="button" id="unitMonthsBtn">Months</button>
+              </div>
+            </div>
+            <div class="input-wrapper">
+              <input type="number" id="tenureInput" class="num-input" min="1" max="360" step="1" value="5" />
+              <span class="input-suffix" id="tenureUnitLabel">Years</span>
+            </div>
+            <input type="range" id="tenureSlider" class="range-slider" min="1" max="30" step="1" value="5" />
+            <div class="range-bounds">
+              <span id="tenureMinLabel">1 Year</span>
+              <span id="tenureMaxLabel">30 Years</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="sendToOfferABtn" class="btn btn-secondary" type="button">Copy to Compare (Offer A)</button>
+            <button id="goToPrepayBtn" class="btn btn-secondary" type="button">Simulate Prepayment</button>
+            <button id="goToAffordabilityBtn" class="btn btn-primary" type="button">Check Affordability &amp; Score →</button>
+          </div>
+
+          <p class="disclaimer-note">
+            Note: Default figures are illustrative placeholders only—not bank quotes. Always enter the exact interest rate and tenure offered by your financial institution.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">EMI &amp; Cost Summary</h2>
+              <p class="card-subtitle">Calculated using standard reducing-balance amortization</p>
+            </div>
+            <span class="badge badge-navy" id="totalMonthsBadge">60 Months</span>
+          </div>
+
+          <div class="emi-hero">
+            <div>
+              <div class="emi-hero-label">Monthly EMI</div>
+              <div class="emi-hero-value" id="monthlyEmiVal">₹10,501</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="emi-hero-label">Interest Burden</div>
+              <div style="font-size: 1.25rem; font-weight: 700;" id="interestPctVal">20.6% of total</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Principal Amount</div>
+              <div class="kpi-val principal-color" id="principalVal">₹5,00,000</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Interest</div>
+              <div class="kpi-val interest-color" id="totalInterestVal">₹1,30,056</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Repayment</div>
+              <div class="kpi-val" id="totalRepaymentVal">₹6,30,056</div>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong style="font-size: 0.92rem; color: var(--navy-900);">
+                Quick Affordability Snapshot
+                <span id="quickHealthScorePill" class="badge badge-green" style="margin-left: 6px;">Health Score: --/100</span>
+              </strong>
+              <button id="openSalaryTabLink" class="btn btn-secondary btn-sm" type="button">Update Salary &amp; Score</button>
+            </div>
+            <div id="quickAffordabilityBanner" class="status-banner green">
+              <div class="status-dot"></div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.92rem;" id="quickAffordTitle">Affordable Loan Burden</div>
+                <div style="font-size: 0.84rem;" id="quickAffordText">Based on your salary settings, this EMI fits comfortably within your monthly income.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Principal vs. Total Interest</h2>
+              <p class="card-subtitle">How much goes toward repaying principal vs. interest cost</p>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <svg id="donutChart" width="210" height="210" viewBox="0 0 210 210" aria-label="Principal vs Interest Donut Chart"></svg>
+            <div class="legend-list">
+              <div class="legend-item">
+                <span class="legend-swatch" style="background: #1d4e89;"></span>
+                <div>
+                  <div style="font-weight: 600;">Principal Amount</div>
+                  <div style="color: var(--text-muted); font-size: 0.83rem;" id="legendPrincipal">₹5,00,000 (79.4%)</div>
+                </div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch" style="background: #dc2626;"></span>
+                <div>
+                  <div style="font-weight: 600;">Total Interest</div>
+                  <div style="color: var(--text-muted); font-size: 0.83rem;" id="legendInterest">₹1,30,056 (20.6%)</div>
+                </div>
+              </div>
+              <div style="padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text-secondary);">
+                Cost Multiplier: <strong id="costMultiplierVal">1.26x</strong> borrowed amount
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Loan Repayment Progress</h2>
+              <p class="card-subtitle">Yearly principal vs. interest paid and declining balance (hover bars for details)</p>
+            </div>
+            <div style="display: flex; gap: 12px; font-size: 0.78rem; align-items: center;">
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px;height:10px;background:#1d4e89;border-radius:2px;"></span>Principal</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px;height:10px;background:#ef4444;border-radius:2px;"></span>Interest</span>
+              <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:12px;height:3px;background:#16a34a;"></span>Balance</span>
+            </div>
+          </div>
+          <div class="chart-svg-container">
+            <div id="barTooltip" class="chart-tooltip"></div>
+            <svg id="progressChart" viewBox="0 0 640 270" width="100%" height="260" aria-label="Repayment Progress Chart"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOAN PREPAYMENT CALCULATOR -->
+    <section id="tab-prepayment" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Loan Prepayment Simulator</h2>
+              <p class="card-subtitle">See how paying a little extra each month cuts interest and closes your loan earlier</p>
+            </div>
+            <button id="prepaySyncMainBtn" class="btn btn-secondary btn-sm" type="button">Sync Main Loan</button>
+          </div>
+
+          <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
+            <input type="checkbox" id="prepayAutoSyncCheck" checked />
+            Keep loan terms synced with Main EMI Calculator
+          </label>
+
+          <div class="grid-3" style="margin-bottom: 16px;">
+            <div class="input-group" style="margin-bottom: 0;">
+              <div class="input-label-row"><label class="input-label" for="prepayAmountInput">Loan Amount</label></div>
+              <div class="input-wrapper">
+                <span class="input-prefix currency-symbol">₹</span>
+                <input type="number" id="prepayAmountInput" class="num-input" min="1000" step="5000" value="500000" />
+              </div>
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+              <div class="input-label-row"><label class="input-label" for="prepayRateInput">Interest Rate</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="prepayRateInput" class="num-input" min="0" max="40" step="0.1" value="9.5" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+              <div class="input-label-row"><label class="input-label" for="prepayTenureMonthsInput">Tenure (Mo)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="prepayTenureMonthsInput" class="num-input" min="1" max="480" step="1" value="60" />
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="extraMonthlyInput">Extra Monthly Payment (Toward Principal)</label>
+              <span class="badge badge-green" id="extraPctOfEmiBadge">+19% of EMI</span>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="extraMonthlyInput" class="num-input" min="0" step="500" value="2000" />
+            </div>
+            <input type="range" id="extraMonthlySlider" class="range-slider" min="0" max="50000" step="500" value="2000" />
+            <div class="btn-row" style="margin-top: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm prepay-quick-btn" data-pct="0"><span class="currency-symbol">₹</span>0 (No Extra)</button>
+              <button type="button" class="btn btn-secondary btn-sm prepay-quick-btn" data-pct="0.1">+10% EMI</button>
+              <button type="button" class="btn btn-secondary btn-sm prepay-quick-btn" data-pct="0.25">+25% EMI</button>
+              <button type="button" class="btn btn-secondary btn-sm prepay-quick-btn" data-pct="0.5">+50% EMI</button>
+            </div>
+          </div>
+
+          <p class="disclaimer-note">
+            Every extra payment made above your regular EMI directly reduces your remaining principal under the reducing-balance method, saving compounding interest in all future months. Always confirm with your lender whether prepayment penalties apply.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Prepayment Impact Summary</h2>
+              <p class="card-subtitle">Comparison between original plan and accelerated repayment</p>
+            </div>
+            <span class="badge badge-green" id="prepayMonthsEarlierBadge">Closes 11 Months Early</span>
+          </div>
+
+          <div class="emi-hero green-hero">
+            <div>
+              <div class="emi-hero-label">Total Interest Saved</div>
+              <div class="emi-hero-value" id="prepayInterestSavedVal">₹26,069</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="emi-hero-label">Loan Closes Earlier By</div>
+              <div style="font-size: 1.35rem; font-weight: 800;" id="prepayTimeSavedVal">11 Months</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Revised Monthly Outflow</div>
+              <div class="kpi-val principal-color" id="prepayRevisedMonthlyVal">₹12,501</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Revised Loan Period</div>
+              <div class="kpi-val green-color" id="prepayRevisedTenureVal">49 Months</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Revised Total Interest</div>
+              <div class="kpi-val" id="prepayRevisedInterestVal">₹1,03,987</div>
+            </div>
+          </div>
+
+          <table class="compare-table" style="margin-top: 8px;">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Original Plan</th>
+                <th>With Extra Payment</th>
+              </tr>
+            </thead>
+            <tbody id="prepaySummaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 22px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Original vs. Revised Repayment Schedule</h2>
+            <p class="card-subtitle">Track how fast your loan balance drops compared to the standard EMI schedule</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="toggle-pill" role="group" aria-label="Prepayment Schedule View">
+              <button type="button" id="prepayViewMonthBtn" class="active">Month-wise</button>
+              <button type="button" id="prepayViewYearBtn">Year-wise</button>
+            </div>
+            <button type="button" id="exportPrepayCsvBtn" class="btn btn-primary btn-sm">Download Comparison CSV</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="schedule-table">
+            <thead id="prepayCompareHead"></thead>
+            <tbody id="prepayCompareBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOAN COMPARISON -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card" style="margin-bottom: 22px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Compare Two Loan Offers Side-by-Side</h2>
+            <p class="card-subtitle">Evaluate how different interest rates, tenures, or loan amounts change your monthly EMI and lifetime interest</p>
+          </div>
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="swapOffersBtn" class="btn btn-secondary" type="button">⇄ Swap Offers</button>
+            <button id="syncCalcToABtn" class="btn btn-primary" type="button">Load Main Calculator into Offer A</button>
+          </div>
+        </div>
+
+        <div class="grid-equal-2">
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 18px;">
+            <h3 style="color: var(--navy-900); margin-bottom: 14px; font-size: 1rem;">Offer A (Option 1)</h3>
+            <div class="input-group">
+              <div class="input-label-row"><label class="input-label" for="compAmountA">Loan Amount</label></div>
+              <div class="input-wrapper">
+                <span class="input-prefix currency-symbol">₹</span>
+                <input type="number" id="compAmountA" class="num-input" min="1000" step="5000" value="500000" />
+              </div>
+            </div>
+            <div class="input-group">
+              <div class="input-label-row"><label class="input-label" for="compRateA">Annual Interest Rate (%)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="compRateA" class="num-input" min="0" max="40" step="0.1" value="9.5" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+              <div class="input-label-row"><label class="input-label" for="compTenureA">Tenure (Years)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="compTenureA" class="num-input" min="0.5" max="40" step="0.5" value="5" />
+                <span class="input-suffix">Years</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 18px;">
+            <h3 style="color: var(--navy-900); margin-bottom: 14px; font-size: 1rem;">Offer B (Option 2)</h3>
+            <div class="input-group">
+              <div class="input-label-row"><label class="input-label" for="compAmountB">Loan Amount</label></div>
+              <div class="input-wrapper">
+                <span class="input-prefix currency-symbol">₹</span>
+                <input type="number" id="compAmountB" class="num-input" min="1000" step="5000" value="500000" />
+              </div>
+            </div>
+            <div class="input-group">
+              <div class="input-label-row"><label class="input-label" for="compRateB">Annual Interest Rate (%)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="compRateB" class="num-input" min="0" max="40" step="0.1" value="10.25" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+              <div class="input-label-row"><label class="input-label" for="compTenureB">Tenure (Years)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="compTenureB" class="num-input" min="0.5" max="40" step="0.5" value="7" />
+                <span class="input-suffix">Years</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="compareVerdictBanner" class="status-banner green" style="margin-top: 20px;">
+          <div class="status-dot"></div>
+          <div>
+            <div id="compareVerdictTitle" style="font-weight: 700;">Offer A has lower total repayment cost</div>
+            <div id="compareVerdictDesc" style="font-size: 0.88rem;"></div>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Offer A</th>
+                <th>Offer B</th>
+                <th>Difference (B vs A)</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANK LOAN COMPARISON -->
+    <section id="tab-banks" class="tab-panel">
+      <div class="card" style="margin-bottom: 22px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="bankFormHeading">Add Bank / Lender Loan Offer</h2>
+            <p class="card-subtitle">Manually enter quotes you received from different banks to compare true cost including processing fees</p>
+          </div>
+          <button id="bankPrefillCalcBtn" class="btn btn-secondary btn-sm" type="button">Use Main Calculator Amount &amp; Tenure</button>
+        </div>
+
+        <form id="bankOfferForm" novalidate>
+          <div class="bank-form-grid">
+            <div>
+              <div class="input-label-row"><label class="input-label" for="bankNameInput">Bank / Lender Name</label></div>
+              <div class="input-wrapper">
+                <input type="text" id="bankNameInput" class="text-input" placeholder="e.g., Bank Quote 1" maxlength="40" />
+              </div>
+            </div>
+
+            <div>
+              <div class="input-label-row"><label class="input-label" for="bankAmountInput">Loan Amount</label></div>
+              <div class="input-wrapper">
+                <span class="input-prefix currency-symbol">₹</span>
+                <input type="number" id="bankAmountInput" class="num-input" min="1000" step="5000" value="500000" />
+              </div>
+            </div>
+
+            <div>
+              <div class="input-label-row"><label class="input-label" for="bankRateInput">Interest Rate (% p.a.)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="bankRateInput" class="num-input" min="0" max="40" step="0.05" placeholder="Enter quote rate" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-label-row"><label class="input-label" for="bankTenureInput">Tenure (Years)</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="bankTenureInput" class="num-input" min="0.5" max="40" step="0.5" value="5" />
+                <span class="input-suffix">Yrs</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="input-label-row">
+                <label class="input-label" for="bankFeeInput">Processing Fee</label>
+                <div class="toggle-pill" role="group" aria-label="Fee Type">
+                  <button type="button" id="feeTypePctBtn" class="active">%</button>
+                  <button type="button" id="feeTypeFlatBtn" class="currency-symbol">₹</button>
+                </div>
+              </div>
+              <div class="input-wrapper">
+                <input type="number" id="bankFeeInput" class="num-input" min="0" step="0.1" value="0" />
+                <span class="input-suffix" id="bankFeeSuffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="bankFormError" class="form-error"></div>
+
+          <div class="btn-row" style="margin-top: 14px;">
+            <button type="submit" id="bankSubmitBtn" class="btn btn-primary">+ Add Bank Offer to Comparison</button>
+            <button type="button" id="bankCancelEditBtn" class="btn btn-secondary" style="display: none;">Cancel Edit</button>
+            <button type="button" id="clearBankOffersBtn" class="btn btn-secondary">Clear All Offers</button>
+          </div>
+        </form>
+
+        <p class="disclaimer-note">
+          LoanWise does not display or invent live bank interest rates. Enter exact quotes directly from each bank or lender's official offer sheet.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bank Offers Comparison Table</h2>
+            <p class="card-subtitle">Total Repayment includes Principal + Total Interest + Processing Fee</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="bankSortSelect" style="font-size: 0.84rem; font-weight: 600; color: var(--text-secondary);">Sort by:</label>
+            <select id="bankSortSelect" class="select-filter">
+              <option value="totalCost">Lowest Total Cost</option>
+              <option value="emi">Lowest Monthly EMI</option>
+              <option value="rate">Lowest Interest Rate</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bankComparisonSummary"></div>
+
+        <div style="overflow-x: auto;">
+          <table class="compare-table" id="bankCompareTable">
+            <thead>
+              <tr>
+                <th>Bank / Lender</th>
+                <th>Loan Amount</th>
+                <th>Rate &amp; Tenure</th>
+                <th>Monthly EMI</th>
+                <th>Processing Fee</th>
+                <th>Total Interest</th>
+                <th>Total Repayment (+ Fees)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bankTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOAN ELIGIBILITY ESTIMATOR -->
+    <section id="tab-eligibility" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Loan Eligibility Estimator</h2>
+              <p class="card-subtitle">Estimate the maximum loan amount you can comfortably afford based on your income</p>
+            </div>
+            <button id="eligSyncSalaryBtn" class="btn btn-secondary btn-sm" type="button">Sync Salary</button>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="eligSalaryInput">Monthly Take-Home Salary</label>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="eligSalaryInput" class="num-input" min="0" step="1000" value="60000" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="eligExistingEmiInput">Existing Monthly EMIs</label>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">All ongoing loans</span>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="eligExistingEmiInput" class="num-input" min="0" step="500" value="5000" />
+            </div>
+          </div>
+
+          <div class="grid-equal-2">
+            <div class="input-group">
+              <div class="input-label-row"><label class="input-label" for="eligRateInput">Desired Interest Rate</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="eligRateInput" class="num-input" min="0" max="40" step="0.1" value="9.5" />
+                <span class="input-suffix">% p.a.</span>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <div class="input-label-row"><label class="input-label" for="eligTenureInput">Desired Loan Tenure</label></div>
+              <div class="input-wrapper">
+                <input type="number" id="eligTenureInput" class="num-input" min="1" max="40" step="1" value="5" />
+                <span class="input-suffix">Years</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="eligFoirSelect">EMI-to-Income Guideline Cap (Assumption)</label>
+            </div>
+            <select id="eligFoirSelect" class="select-filter" style="width: 100%; padding: 10px 12px;">
+              <option value="0.35">35% of Net Salary (Conservative &amp; High Safety Margin)</option>
+              <option value="0.40" selected>40% of Net Salary (Balanced Standard Guideline)</option>
+              <option value="0.50">50% of Net Salary (Maximum Stretch Capacity)</option>
+            </select>
+          </div>
+
+          <div id="eligActionNotice" class="form-error"></div>
+
+          <div class="btn-row">
+            <button id="applyEligToCalcBtn" class="btn btn-primary" type="button">Apply Max Affordable Loan to Calculator →</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Estimated Maximum Affordable Loan</h2>
+              <p class="card-subtitle">Calculated using reverse reducing-balance EMI capacity</p>
+            </div>
+            <span class="badge badge-navy" id="eligFoirBadge">40% Cap</span>
+          </div>
+
+          <div class="emi-hero">
+            <div>
+              <div class="emi-hero-label">Estimated Max Loan Amount</div>
+              <div class="emi-hero-value" id="eligMaxLoanVal">₹9,04,598</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="emi-hero-label">Max New Monthly EMI</div>
+              <div style="font-size: 1.3rem; font-weight: 700;" id="eligMaxEmiVal">₹19,000</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Total EMI Ceiling</div>
+              <div class="kpi-val" id="eligTotalCeilingVal">₹24,000</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Less Existing EMIs</div>
+              <div class="kpi-val interest-color" id="eligLessExistingVal">₹5,000</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Post-EMI Income</div>
+              <div class="kpi-val green-color" id="eligRemainingVal">₹36,000</div>
+            </div>
+          </div>
+
+          <div id="eligStatusBanner" class="status-banner green">
+            <div class="status-dot"></div>
+            <div>
+              <div id="eligStatusTitle" style="font-weight: 700;">Borrowing Capacity Available</div>
+              <div id="eligStatusText" style="font-size: 0.86rem;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 0.85rem; color: var(--text-secondary);">
+            <strong style="color: var(--navy-900);">How This Estimate &amp; Its Assumptions Work:</strong>
+            <ul style="margin: 6px 0 0 18px; display: flex; flex-direction: column; gap: 4px;">
+              <li><strong>EMI-to-Income Cap:</strong> Assumes all combined EMIs (existing + new) should not exceed <span id="eligAssumedPctText">40%</span> of your take-home pay.</li>
+              <li><strong>Fixed Reducing-Balance Rate:</strong> Assumes the entered interest rate remains fixed across the full tenure with zero processing fee financed into the loan.</li>
+              <li><strong>Not a Bank Approval:</strong> Real lenders also evaluate credit scores, age/retirement horizon, job stability, dependents, and collateral value.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALARY, AFFORDABILITY & FINANCIAL HEALTH SCORE -->
+    <section id="tab-affordability" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Income, Debt &amp; Savings</h2>
+              <p class="card-subtitle">Check whether the proposed EMI leaves enough room for living expenses and emergencies</p>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="salaryInput">Net Monthly Salary (Take-Home)</label>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="salaryInput" class="num-input" min="0" step="1000" value="60000" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="existingEmiInput">Existing Monthly EMIs</label>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Car, credit card, other loans</span>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="existingEmiInput" class="num-input" min="0" step="500" value="5000" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="proposedEmiInput">Proposed New Loan EMI</label>
+              <button id="syncProposedEmiBtn" class="btn btn-secondary btn-sm" type="button" style="padding: 4px 10px; font-size: 0.76rem;">Sync from Calculator</button>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="proposedEmiInput" class="num-input" min="0" step="100" value="10501" />
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.83rem; color: var(--text-secondary); cursor: pointer;">
+              <input type="checkbox" id="autoSyncEmiCheck" checked />
+              Automatically update proposed EMI when main calculator changes
+            </label>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label-row">
+              <label class="input-label" for="emergencySavingsInput">Emergency Savings (Optional)</label>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Liquid cash / FD reserve</span>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix currency-symbol">₹</span>
+              <input type="number" id="emergencySavingsInput" class="num-input" min="0" step="5000" placeholder="Optional (leave blank if not entered)" />
+            </div>
+          </div>
+
+          <div class="disclaimer-note">
+            <strong>Important Estimate Notice:</strong> Affordability assessments and Financial Health Scores are personal budgeting estimates—not bank loan approvals. Lenders evaluate credit history, employment stability, age, and internal underwriting policies before approving a loan.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Affordability Assessment</h2>
+              <p class="card-subtitle">EMI-to-income ratio and remaining monthly cash flow</p>
+            </div>
+            <span id="affordabilityBadge" class="badge badge-green">Affordable</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">EMI-to-Income Ratio</div>
+              <div class="kpi-val" id="emiRatioVal">25.8%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Monthly EMIs</div>
+              <div class="kpi-val" id="totalMonthlyEmiVal">₹15,501</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Remaining Income</div>
+              <div class="kpi-val" id="remainingIncomeVal" style="color: var(--green-700);">₹44,499</div>
+            </div>
+          </div>
+
+          <div style="margin: 18px 0;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600;">
+              <span>Total Debt Obligation Share of Salary</span>
+              <span id="meterPctLabel">25.8%</span>
+            </div>
+            <div class="meter-track">
+              <div id="affordabilityMeter" class="meter-fill" style="width: 25.8%; background: var(--green-600);"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+              <span>0% (Debt Free)</span>
+              <span>35% (Healthy Limit)</span>
+              <span>50%+ (High Burden)</span>
+            </div>
+          </div>
+
+          <div id="affordabilityDetailBanner" class="status-banner green">
+            <div class="status-dot"></div>
+            <div>
+              <div id="affordDetailTitle" style="font-weight: 700; margin-bottom: 4px;">Healthy Repayment Capacity</div>
+              <div id="affordDetailText" style="font-size: 0.88rem;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 0.86rem; color: var(--text-secondary);">
+            <strong>General Rule of Thumb:</strong>
+            <ul style="margin: 6px 0 0 18px;">
+              <li><strong style="color: var(--green-700);">≤ 35%</strong> of net income: Comfortable buffer for emergencies and savings.</li>
+              <li><strong style="color: var(--amber-700);">36% – 50%</strong> of net income: Moderate pressure; budget carefully before borrowing.</li>
+              <li><strong style="color: var(--red-700);">&gt; 50%</strong> of net income: High repayment burden; consider a smaller loan or longer tenure.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 22px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Financial Health Score (Out of 100)</h2>
+            <p class="card-subtitle">Composite readiness indicator combining debt burden, existing obligations, cash buffer, and emergency reserves</p>
+          </div>
+          <span id="healthScoreRatingBadge" class="badge badge-green">Strong Financial Health</span>
+        </div>
+
+        <div class="health-score-wrap">
+          <div style="display: flex; flex-direction: column; align-items: center; min-width: 190px;">
+            <svg id="healthGaugeSvg" width="180" height="180" viewBox="0 0 180 180" aria-label="Financial Health Score Gauge"></svg>
+            <div id="healthSavingsModeNote" style="font-size: 0.78rem; color: var(--text-muted); text-align: center; max-width: 210px; margin-top: 4px;"></div>
+          </div>
+
+          <div class="score-breakdown-list" id="healthBreakdownList"></div>
+        </div>
+
+        <div style="margin-top: 18px; background: var(--blue-soft); border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px; font-size: 0.85rem; color: var(--navy-900);">
+          <strong>How Your Financial Health Score Is Calculated:</strong>
+          <div style="margin-top: 6px; color: var(--text-secondary);">
+            When Emergency Savings is entered, the 100-point score is weighted across 4 factors:
+            <strong>(1) Total EMI-to-Income Ratio (40 pts)</strong> — rewards keeping total EMIs ≤ 30% of salary;
+            <strong>(2) Existing Debt Load (20 pts)</strong> — rewards low prior debt before taking a new loan;
+            <strong>(3) Remaining Monthly Income Buffer (25 pts)</strong> — measures how much salary stays free for living costs &amp; investing; and
+            <strong>(4) Emergency Savings Coverage (15 pts)</strong> — awards full points when savings cover 6+ months of take-home income.
+            If Emergency Savings is left blank, the core cash-flow factors (85 pts) are normalized proportionally to 100 so you are not penalized for omitting an optional field.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPAYMENT SCHEDULE -->
+    <section id="tab-schedule" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Amortization Repayment Schedule</h2>
+            <p class="card-subtitle">See how every monthly payment is split between principal and interest until balance reaches zero</p>
+          </div>
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="exportCsvBtn" class="btn btn-primary" type="button">Download CSV</button>
+          </div>
+        </div>
+
+        <div class="table-controls">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="toggle-pill" role="group" aria-label="Schedule View Mode">
+              <button type="button" id="viewMonthBtn" class="active">Month-wise</button>
+              <button type="button" id="viewYearBtn">Year-wise Summary</button>
+            </div>
+            <select id="yearFilterSelect" class="select-filter" aria-label="Filter by Year">
+              <option value="all">All Years</option>
+            </select>
+          </div>
+          <div id="scheduleSummaryNote" style="font-size: 0.86rem; color: var(--text-secondary); font-weight: 600;"></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="schedule-table">
+            <thead id="scheduleTableHead">
+              <tr>
+                <th>Month</th>
+                <th>Monthly EMI</th>
+                <th>Principal Paid</th>
+                <th>Interest Paid</th>
+                <th>Outstanding Balance</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATIONAL SECTION -->
+    <section id="tab-education" class="tab-panel">
+      <div class="card" style="margin-bottom: 20px; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
+        <h2 class="card-title" style="font-size: 1.25rem; margin-bottom: 6px;">Understand Loans Before You Borrow</h2>
+        <p style="color: var(--text-secondary); font-size: 0.94rem;">
+          Banks often use complex financial jargon. Here is a plain-English guide to every key term so you can make confident borrowing decisions.
+        </p>
+      </div>
+
+      <div class="edu-grid">
+        <article class="edu-card">
+          <h3>1. Principal</h3>
+          <p>
+            The <strong>principal</strong> is the actual amount of money you borrow from a lender—not including interest or fees.
+          </p>
+          <div class="edu-example">
+            <strong>Example:</strong> If you borrow ₹5,00,000 for a home renovation or vehicle, ₹5,00,000 is your principal. Making a larger down payment reduces your principal.
+          </div>
+        </article>
+
+        <article class="edu-card">
+          <h3>2. Interest</h3>
+          <p>
+            <strong>Interest</strong> is the fee the lender charges you for borrowing their money, expressed as an annual percentage rate (e.g., 9.5% per year).
+          </p>
+          <div class="edu-example">
+            <strong>Tip:</strong> Even a 1% lower interest rate can save tens of thousands over a multi-year loan. Always compare total interest plus processing fees.
+          </div>
+        </article>
+
+        <article class="edu-card">
+          <h3>3. EMI (Equated Monthly Installment)</h3>
+          <p>
+            An <strong>EMI</strong> is the fixed amount you pay every month until the loan is fully repaid. Each EMI contains two parts: a portion toward <em>principal</em> and a portion toward <em>interest</em>.
+          </p>
+          <div class="edu-example">
+            <strong>Why it stays equal:</strong> While the total monthly EMI remains constant (for fixed-rate loans), the interest share shrinks and principal share grows every month.
+          </div>
+        </article>
+
+        <article class="edu-card">
+          <h3>4. Tenure</h3>
+          <p>
+            <strong>Tenure</strong> is the total duration over which you agree to repay the loan—usually measured in months or years.
+          </p>
+          <div class="edu-example">
+            <strong>Trade-off:</strong> A <em>longer tenure</em> lowers your monthly EMI, making cash flow easier, but you pay significantly more total interest. A <em>shorter tenure</em> saves interest.
+          </div>
+        </article>
+
+        <article class="edu-card">
+          <h3>5. Reducing Balance Method</h3>
+          <p>
+            Most standard loans use the <strong>reducing balance method</strong>. Each month, interest is calculated only on your <em>remaining unpaid principal</em>—not the original borrowed amount.
+          </p>
+          <div class="edu-example">
+            <strong>Why early prepayments help:</strong> When you pay extra toward your principal early on, your remaining balance drops immediately, reducing all future interest calculations.
+          </div>
+        </article>
+
+        <article class="edu-card">
+          <h3>6. Smart Borrowing Checklist</h3>
+          <p>
+            Before signing any loan agreement, review your monthly budget carefully:
+          </p>
+          <ul style="margin-left: 18px; color: var(--text-secondary); font-size: 0.88rem;">
+            <li>Keep all combined EMIs under 35% of take-home pay.</li>
+            <li>Keep an emergency fund covering 3–6 months of expenses.</li>
+            <li>Compare processing fees and prepayment/foreclosure rules across banks.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div><strong>LoanWise – Smart EMI &amp; Loan Advisor</strong> • Standard Reducing-Balance EMI Model</div>
+    <div>Educational financial tool only. Estimates do not constitute bank loan offers, credit approvals, or financial advice.</div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const state = {
+        currency: "INR",
+        loanAmount: 500000,
+        interestRate: 9.5,
+        tenureValue: 5,
+        tenureUnit: "years",
+        salary: 60000,
+        existingEmi: 5000,
+        proposedEmi: 10501,
+        emergencySavings: null,
+        autoSyncEmi: true,
+        scheduleView: "month",
+        scheduleYearFilter: "all",
+        prepayAutoSync: true,
+        prepayAmount: 500000,
+        prepayRate: 9.5,
+        prepayTenureMonths: 60,
+        extraMonthly: 2000,
+        prepayView: "month",
+        bankFeeType: "percent",
+        editingBankId: null,
+        bankOffers: []
+      };
+
+      const currencyConfig = {
+        INR: { symbol: "₹", locale: "en-IN", maxSlider: 10000000, minSlider: 10000, step: 10000 },
+        USD: { symbol: "$", locale: "en-US", maxSlider: 1000000, minSlider: 1000, step: 1000 },
+        EUR: { symbol: "€", locale: "en-IE", maxSlider: 1000000, minSlider: 1000, step: 1000 },
+        GBP: { symbol: "£", locale: "en-GB", maxSlider: 1000000, minSlider: 1000, step: 1000 }
+      };
+
+      const els = {
+        currencySelect: document.getElementById("currencySelect"),
+        printSummaryBtn: document.getElementById("printSummaryBtn"),
+        tabBtns: document.querySelectorAll(".tab-btn"),
+        tabPanels: document.querySelectorAll(".tab-panel"),
+
+        loanAmountInput: document.getElementById("loanAmountInput"),
+        loanAmountSlider: document.getElementById("loanAmountSlider"),
+        amountMinLabel: document.getElementById("amountMinLabel"),
+        amountMaxLabel: document.getElementById("amountMaxLabel"),
+        interestRateInput: document.getElementById("interestRateInput"),
+        interestRateSlider: document.getElementById("interestRateSlider"),
+        tenureInput: document.getElementById("tenureInput"),
+        tenureSlider: document.getElementById("tenureSlider"),
+        unitYearsBtn: document.getElementById("unitYearsBtn"),
+        unitMonthsBtn: document.getElementById("unitMonthsBtn"),
+        tenureUnitLabel: document.getElementById("tenureUnitLabel"),
+        tenureMinLabel: document.getElementById("tenureMinLabel"),
+        tenureMaxLabel: document.getElementById("tenureMaxLabel"),
+        resetCalcBtn: document.getElementById("resetCalcBtn"),
+        sendToOfferABtn: document.getElementById("sendToOfferABtn"),
+        goToPrepayBtn: document.getElementById("goToPrepayBtn"),
+        goToAffordabilityBtn: document.getElementById("goToAffordabilityBtn"),
+        openSalaryTabLink: document.getElementById("openSalaryTabLink"),
+        totalMonthsBadge: document.getElementById("totalMonthsBadge"),
+        monthlyEmiVal: document.getElementById("monthlyEmiVal"),
+        interestPctVal: document.getElementById("interestPctVal"),
+        principalVal: document.getElementById("principalVal"),
+        totalInterestVal: document.getElementById("totalInterestVal"),
+        totalRepaymentVal: document.getElementById("totalRepaymentVal"),
+        quickAffordabilityBanner: document.getElementById("quickAffordabilityBanner"),
+        quickAffordTitle: document.getElementById("quickAffordTitle"),
+        quickAffordText: document.getElementById("quickAffordText"),
+        quickHealthScorePill: document.getElementById("quickHealthScorePill"),
+
+        donutChart: document.getElementById("donutChart"),
+        legendPrincipal: document.getElementById("legendPrincipal"),
+        legendInterest: document.getElementById("legendInterest"),
+        costMultiplierVal: document.getElementById("costMultiplierVal"),
+        progressChart: document.getElementById("progressChart"),
+        barTooltip: document.getElementById("barTooltip"),
+
+        prepayAutoSyncCheck: document.getElementById("prepayAutoSyncCheck"),
+        prepaySyncMainBtn: document.getElementById("prepaySyncMainBtn"),
+        prepayAmountInput: document.getElementById("prepayAmountInput"),
+        prepayRateInput: document.getElementById("prepayRateInput"),
+        prepayTenureMonthsInput: document.getElementById("prepayTenureMonthsInput"),
+        extraMonthlyInput: document.getElementById("extraMonthlyInput"),
+        extraMonthlySlider: document.getElementById("extraMonthlySlider"),
+        extraPctOfEmiBadge: document.getElementById("extraPctOfEmiBadge"),
+        prepayMonthsEarlierBadge: document.getElementById("prepayMonthsEarlierBadge"),
+        prepayInterestSavedVal: document.getElementById("prepayInterestSavedVal"),
+        prepayTimeSavedVal: document.getElementById("prepayTimeSavedVal"),
+        prepayRevisedMonthlyVal: document.getElementById("prepayRevisedMonthlyVal"),
+        prepayRevisedTenureVal: document.getElementById("prepayRevisedTenureVal"),
+        prepayRevisedInterestVal: document.getElementById("prepayRevisedInterestVal"),
+        prepaySummaryTableBody: document.getElementById("prepaySummaryTableBody"),
+        prepayViewMonthBtn: document.getElementById("prepayViewMonthBtn"),
+        prepayViewYearBtn: document.getElementById("prepayViewYearBtn"),
+        exportPrepayCsvBtn: document.getElementById("exportPrepayCsvBtn"),
+        prepayCompareHead: document.getElementById("prepayCompareHead"),
+        prepayCompareBody: document.getElementById("prepayCompareBody"),
+
+        compAmountA: document.getElementById("compAmountA"),
+        compRateA: document.getElementById("compRateA"),
+        compTenureA: document.getElementById("compTenureA"),
+        compAmountB: document.getElementById("compAmountB"),
+        compRateB: document.getElementById("compRateB"),
+        compTenureB: document.getElementById("compTenureB"),
+        swapOffersBtn: document.getElementById("swapOffersBtn"),
+        syncCalcToABtn: document.getElementById("syncCalcToABtn"),
+        compareVerdictBanner: document.getElementById("compareVerdictBanner"),
+        compareVerdictTitle: document.getElementById("compareVerdictTitle"),
+        compareVerdictDesc: document.getElementById("compareVerdictDesc"),
+        compareTableBody: document.getElementById("compareTableBody"),
+
+        bankFormHeading: document.getElementById("bankFormHeading"),
+        bankOfferForm: document.getElementById("bankOfferForm"),
+        bankPrefillCalcBtn: document.getElementById("bankPrefillCalcBtn"),
+        bankNameInput: document.getElementById("bankNameInput"),
+        bankAmountInput: document.getElementById("bankAmountInput"),
+        bankRateInput: document.getElementById("bankRateInput"),
+        bankTenureInput: document.getElementById("bankTenureInput"),
+        bankFeeInput: document.getElementById("bankFeeInput"),
+        feeTypePctBtn: document.getElementById("feeTypePctBtn"),
+        feeTypeFlatBtn: document.getElementById("feeTypeFlatBtn"),
+        bankFeeSuffix: document.getElementById("bankFeeSuffix"),
+        bankFormError: document.getElementById("bankFormError"),
+        bankSubmitBtn: document.getElementById("bankSubmitBtn"),
+        bankCancelEditBtn: document.getElementById("bankCancelEditBtn"),
+        clearBankOffersBtn: document.getElementById("clearBankOffersBtn"),
+        bankSortSelect: document.getElementById("bankSortSelect"),
+        bankComparisonSummary: document.getElementById("bankComparisonSummary"),
+        bankTableBody: document.getElementById("bankTableBody"),
+
+        eligSyncSalaryBtn: document.getElementById("eligSyncSalaryBtn"),
+        eligSalaryInput: document.getElementById("eligSalaryInput"),
+        eligExistingEmiInput: document.getElementById("eligExistingEmiInput"),
+        eligRateInput: document.getElementById("eligRateInput"),
+        eligTenureInput: document.getElementById("eligTenureInput"),
+        eligFoirSelect: document.getElementById("eligFoirSelect"),
+        eligActionNotice: document.getElementById("eligActionNotice"),
+        applyEligToCalcBtn: document.getElementById("applyEligToCalcBtn"),
+        eligFoirBadge: document.getElementById("eligFoirBadge"),
+        eligMaxLoanVal: document.getElementById("eligMaxLoanVal"),
+        eligMaxEmiVal: document.getElementById("eligMaxEmiVal"),
+        eligTotalCeilingVal: document.getElementById("eligTotalCeilingVal"),
+        eligLessExistingVal: document.getElementById("eligLessExistingVal"),
+        eligRemainingVal: document.getElementById("eligRemainingVal"),
+        eligStatusBanner: document.getElementById("eligStatusBanner"),
+        eligStatusTitle: document.getElementById("eligStatusTitle"),
+        eligStatusText: document.getElementById("eligStatusText"),
+        eligAssumedPctText: document.getElementById("eligAssumedPctText"),
+
+        salaryInput: document.getElementById("salaryInput"),
+        existingEmiInput: document.getElementById("existingEmiInput"),
+        proposedEmiInput: document.getElementById("proposedEmiInput"),
+        emergencySavingsInput: document.getElementById("emergencySavingsInput"),
+        autoSyncEmiCheck: document.getElementById("autoSyncEmiCheck"),
+        syncProposedEmiBtn: document.getElementById("syncProposedEmiBtn"),
+        affordabilityBadge: document.getElementById("affordabilityBadge"),
+        emiRatioVal: document.getElementById("emiRatioVal"),
+        totalMonthlyEmiVal: document.getElementById("totalMonthlyEmiVal"),
+        remainingIncomeVal: document.getElementById("remainingIncomeVal"),
+        meterPctLabel: document.getElementById("meterPctLabel"),
+        affordabilityMeter: document.getElementById("affordabilityMeter"),
+        affordabilityDetailBanner: document.getElementById("affordabilityDetailBanner"),
+        affordDetailTitle: document.getElementById("affordDetailTitle"),
+        affordDetailText: document.getElementById("affordDetailText"),
+        healthScoreRatingBadge: document.getElementById("healthScoreRatingBadge"),
+        healthGaugeSvg: document.getElementById("healthGaugeSvg"),
+        healthSavingsModeNote: document.getElementById("healthSavingsModeNote"),
+        healthBreakdownList: document.getElementById("healthBreakdownList"),
+
+        viewMonthBtn: document.getElementById("viewMonthBtn"),
+        viewYearBtn: document.getElementById("viewYearBtn"),
+        yearFilterSelect: document.getElementById("yearFilterSelect"),
+        exportCsvBtn: document.getElementById("exportCsvBtn"),
+        scheduleSummaryNote: document.getElementById("scheduleSummaryNote"),
+        scheduleTableHead: document.getElementById("scheduleTableHead"),
+        scheduleTableBody: document.getElementById("scheduleTableBody")
+      };
+
+      function formatMoney(amount, decimals = 0) {
+        const cfg = currencyConfig[state.currency];
+        const safeVal = Number.isFinite(amount) ? amount : 0;
+        return new Intl.NumberFormat(cfg.locale, {
+          style: "currency",
+          currency: state.currency,
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        }).format(safeVal);
+      }
+
+      function formatCompactMoney(amount) {
+        const sym = currencyConfig[state.currency].symbol;
+        if (state.currency === "INR") {
+          if (amount >= 10000000) return sym + (amount / 10000000).toFixed(1) + "Cr";
+          if (amount >= 100000) return sym + (amount / 100000).toFixed(1) + "L";
+          if (amount >= 1000) return sym + (amount / 1000).toFixed(0) + "k";
+          return sym + Math.round(amount);
+        }
+        if (amount >= 1000000) return sym + (amount / 1000000).toFixed(1) + "M";
+        if (amount >= 1000) return sym + (amount / 1000).toFixed(0) + "k";
+        return sym + Math.round(amount);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[s]));
+      }
+
+      function updateCurrencySymbols() {
+        const sym = currencyConfig[state.currency].symbol;
+        document.querySelectorAll(".currency-symbol").forEach(el => {
+          el.textContent = sym;
+        });
+        const cfg = currencyConfig[state.currency];
+        els.loanAmountSlider.min = cfg.minSlider;
+        els.loanAmountSlider.max = cfg.maxSlider;
+        els.loanAmountSlider.step = cfg.step;
+        els.amountMinLabel.textContent = formatMoney(cfg.minSlider);
+        els.amountMaxLabel.textContent = formatMoney(cfg.maxSlider);
+      }
+
+      function calculateLoan(principal, annualRate, totalMonths, extraMonthly = 0) {
+        const P = Math.max(0, Number(principal) || 0);
+        const rAnnual = Math.max(0, Number(annualRate) || 0);
+        const n = Math.max(1, Math.round(Number(totalMonths) || 1));
+        const extra = Math.max(0, Number(extraMonthly) || 0);
+
+        if (P === 0) {
+          return { emi: 0, totalInterest: 0, totalRepayment: 0, schedule: [], yearly: [] };
+        }
+
+        const r = rAnnual / 12 / 100;
+        let emi = 0;
+
+        if (r === 0) {
+          emi = P / n;
+        } else {
+          const factor = Math.pow(1 + r, n);
+          emi = (P * r * factor) / (factor - 1);
+        }
+
+        let balance = P;
+        let totalInterest = 0;
+        const schedule = [];
+        const yearlyMap = new Map();
+
+        for (let m = 1; m <= n && balance > 0.0001; m++) {
+          const interest = balance * r;
+          const plannedPayment = emi + extra;
+          let principalPaid = plannedPayment - interest;
+          let actualPayment = plannedPayment;
+
+          if (m === n || principalPaid >= balance) {
+            principalPaid = balance;
+            actualPayment = principalPaid + interest;
+            balance = 0;
+          } else {
+            balance = Math.max(0, balance - principalPaid);
+          }
+
+          totalInterest += interest;
+          const yearNum = Math.ceil(m / 12);
+
+          schedule.push({
+            month: m,
+            year: yearNum,
+            emi: actualPayment,
+            principal: principalPaid,
+            interest: interest,
+            balance: balance
+          });
+
+          if (!yearlyMap.has(yearNum)) {
+            yearlyMap.set(yearNum, { year: yearNum, emi: 0, principal: 0, interest: 0, endBalance: balance });
+          }
+          const yObj = yearlyMap.get(yearNum);
+          yObj.emi += actualPayment;
+          yObj.principal += principalPaid;
+          yObj.interest += interest;
+          yObj.endBalance = balance;
+        }
+
+        return {
+          emi,
+          totalInterest,
+          totalRepayment: P + totalInterest,
+          schedule,
+          yearly: Array.from(yearlyMap.values())
+        };
+      }
+
+      function getTenureMonths() {
+        const val = Math.max(1, Number(state.tenureValue) || 1);
+        return state.tenureUnit === "years" ? Math.round(val * 12) : Math.round(val);
+      }
+
+      function switchTab(tabName) {
+        els.tabBtns.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        els.tabPanels.forEach(panel => {
+          panel.classList.toggle("active", panel.id === "tab-" + tabName);
+        });
+      }
+
+      els.tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function renderDonutChart(principal, totalInterest) {
+        const total = principal + totalInterest;
+        const pRatio = total > 0 ? principal / total : 1;
+        const iRatio = total > 0 ? totalInterest / total : 0;
+
+        const r = 74;
+        const cx = 105;
+        const cy = 105;
+        const circumference = 2 * Math.PI * r;
+        const pLen = circumference * pRatio;
+        const iLen = circumference * iRatio;
+
+        els.donutChart.innerHTML = `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="26"></circle>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1d4e89" stroke-width="26"
+            stroke-dasharray="${pLen} ${circumference}"
+            transform="rotate(-90 ${cx} ${cy})"
+            style="transition: stroke-dasharray 0.35s ease;"></circle>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#dc2626" stroke-width="26"
+            stroke-dasharray="${iLen} ${circumference}"
+            stroke-dashoffset="${-pLen}"
+            transform="rotate(-90 ${cx} ${cy})"
+            style="transition: stroke-dasharray 0.35s ease, stroke-dashoffset 0.35s ease;"></circle>
+          <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">TOTAL REPAYMENT</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="15" font-weight="800" fill="#0b2239">${formatCompactMoney(total)}</text>
+        `;
+
+        els.legendPrincipal.textContent = `${formatMoney(principal)} (${(pRatio * 100).toFixed(1)}%)`;
+        els.legendInterest.textContent = `${formatMoney(totalInterest)} (${(iRatio * 100).toFixed(1)}%)`;
+        els.costMultiplierVal.textContent = principal > 0 ? (total / principal).toFixed(2) + "x" : "0.00x";
+      }
+
+      function renderProgressChart(yearly, principalTotal) {
+        const svg = els.progressChart;
+        if (!yearly || yearly.length === 0) {
+          svg.innerHTML = `<text x="320" y="135" text-anchor="middle" fill="#64748b" font-size="14">Enter a valid loan amount to view repayment progress</text>`;
+          return;
+        }
+
+        const W = 640, H = 270;
+        const padL = 56, padR = 54, padT = 20, padB = 38;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxYearlyPaid = Math.max(...yearly.map(y => y.principal + y.interest), 1);
+        const maxBalance = Math.max(principalTotal, 1);
+
+        let html = "";
+
+        for (let i = 0; i <= 4; i++) {
+          const yPos = padT + (plotH * i) / 4;
+          const val = maxYearlyPaid * (1 - i / 4);
+          html += `<line x1="${padL}" y1="${yPos}" x2="${W - padR}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
+          html += `<text x="${padL - 8}" y="${yPos + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${formatCompactMoney(val)}</text>`;
+        }
+
+        html += `<text x="${W - padR + 8}" y="${padT + 4}" font-size="10" fill="#16a34a" font-weight="600">${formatCompactMoney(maxBalance)}</text>`;
+        html += `<text x="${W - padR + 8}" y="${padT + plotH + 4}" font-size="10" fill="#16a34a" font-weight="600">${formatCompactMoney(0)}</text>`;
+
+        const count = yearly.length;
+        const slotW = plotW / count;
+        const barW = Math.min(34, Math.max(6, slotW * 0.62));
+        let linePoints = [];
+
+        yearly.forEach((yData, idx) => {
+          const cx = padL + slotW * idx + slotW / 2;
+          const bx = cx - barW / 2;
+
+          const pH = (yData.principal / maxYearlyPaid) * plotH;
+          const iH = (yData.interest / maxYearlyPaid) * plotH;
+          const pY = padT + plotH - pH;
+          const iY = pY - iH;
+
+          html += `<rect x="${bx}" y="${pY}" width="${barW}" height="${Math.max(0, pH)}" fill="#1d4e89" rx="2" />`;
+          html += `<rect x="${bx}" y="${iY}" width="${barW}" height="${Math.max(0, iH)}" fill="#ef4444" rx="2" />`;
+
+          const balY = padT + plotH - (yData.endBalance / maxBalance) * plotH;
+          linePoints.push(`${cx},${balY}`);
+
+          const stepLabel = count > 18 ? 3 : count > 10 ? 2 : 1;
+          if (idx === 0 || idx === count - 1 || (idx + 1) % stepLabel === 0) {
+            html += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="10.5" fill="#475569">Y${yData.year}</text>`;
+          }
+
+          html += `<rect class="bar-hit" data-idx="${idx}" x="${padL + slotW * idx}" y="${padT}" width="${slotW}" height="${plotH}" fill="transparent" style="cursor:pointer;" />`;
+        });
+
+        if (linePoints.length > 0) {
+          const startPoint = `${padL},${padT}`;
+          const allPts = [startPoint, ...linePoints].join(" ");
+          html += `<polyline points="${allPts}" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round" />`;
+          linePoints.forEach(pt => {
+            const [px, py] = pt.split(",");
+            html += `<circle cx="${px}" cy="${py}" r="3.2" fill="#16a34a" stroke="#ffffff" stroke-width="1.2" />`;
+          });
+        }
+
+        svg.innerHTML = html;
+
+        svg.querySelectorAll(".bar-hit").forEach(hit => {
+          hit.addEventListener("mouseenter", () => {
+            const item = yearly[Number(hit.dataset.idx)];
+            els.barTooltip.innerHTML = `
+              <strong>Year ${item.year}</strong><br/>
+              Principal Paid: ${formatMoney(item.principal)}<br/>
+              Interest Paid: ${formatMoney(item.interest)}<br/>
+              End Balance: ${formatMoney(item.endBalance)}
+            `;
+            els.barTooltip.style.opacity = "1";
+          });
+          hit.addEventListener("mousemove", (e) => {
+            const rect = svg.parentElement.getBoundingClientRect();
+            const left = Math.min(rect.width - 175, Math.max(8, e.clientX - rect.left + 12));
+            const top = Math.max(8, e.clientY - rect.top - 70);
+            els.barTooltip.style.left = left + "px";
+            els.barTooltip.style.top = top + "px";
+          });
+          hit.addEventListener("mouseleave", () => {
+            els.barTooltip.style.opacity = "0";
+          });
+        });
+      }
+
+      function renderSchedule(result) {
+        const { schedule, yearly } = result;
+        const prevFilter = state.scheduleYearFilter;
+        let optionsHtml = `<option value="all">All Years (${yearly.length})</option>`;
+        yearly.forEach(y => {
+          optionsHtml += `<option value="${y.year}">Year ${y.year}</option>`;
+        });
+        els.yearFilterSelect.innerHTML = optionsHtml;
+        if (prevFilter !== "all" && Number(prevFilter) <= yearly.length) {
+          els.yearFilterSelect.value = prevFilter;
+        } else {
+          state.scheduleYearFilter = "all";
+          els.yearFilterSelect.value = "all";
+        }
+
+        els.yearFilterSelect.style.display = state.scheduleView === "month" ? "inline-block" : "none";
+
+        if (state.scheduleView === "month") {
+          els.scheduleTableHead.innerHTML = `
+            <tr>
+              <th>Month</th>
+              <th>Monthly EMI</th>
+              <th>Principal Paid</th>
+              <th>Interest Paid</th>
+              <th>Outstanding Balance</th>
+            </tr>
+          `;
+          const filtered = state.scheduleYearFilter === "all"
+            ? schedule
+            : schedule.filter(row => row.year === Number(state.scheduleYearFilter));
+
+          els.scheduleSummaryNote.textContent = `Showing ${filtered.length} monthly installments`;
+          els.scheduleTableBody.innerHTML = filtered.map(row => `
+            <tr>
+              <td>Month ${row.month} <span style="color:var(--text-muted);font-weight:400;font-size:0.78rem;">(Yr ${row.year})</span></td>
+              <td>${formatMoney(row.emi)}</td>
+              <td style="color:var(--navy-800);font-weight:600;">${formatMoney(row.principal)}</td>
+              <td style="color:var(--red-600);">${formatMoney(row.interest)}</td>
+              <td style="font-weight:600;">${formatMoney(row.balance)}</td>
+            </tr>
+          `).join("");
+        } else {
+          els.scheduleTableHead.innerHTML = `
+            <tr>
+              <th>Year</th>
+              <th>Total EMI Paid</th>
+              <th>Principal Repaid</th>
+              <th>Interest Paid</th>
+              <th>Year-End Balance</th>
+            </tr>
+          `;
+          els.scheduleSummaryNote.textContent = `Showing ${yearly.length} yearly summaries`;
+          els.scheduleTableBody.innerHTML = yearly.map(row => `
+            <tr>
+              <td>Year ${row.year}</td>
+              <td>${formatMoney(row.emi)}</td>
+              <td style="color:var(--navy-800);font-weight:600;">${formatMoney(row.principal)}</td>
+              <td style="color:var(--red-600);">${formatMoney(row.interest)}</td>
+              <td style="font-weight:600;">${formatMoney(row.endBalance)}</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      let latestPrepayData = null;
+
+      function updatePrepayment() {
+        const P = Math.max(0, Number(state.prepayAmount) || 0);
+        const r = Math.max(0, Number(state.prepayRate) || 0);
+        const n = Math.max(1, Math.round(Number(state.prepayTenureMonths) || 1));
+        const extra = Math.max(0, Number(state.extraMonthly) || 0);
+
+        const orig = calculateLoan(P, r, n, 0);
+        const rev = calculateLoan(P, r, n, extra);
+        latestPrepayData = { orig, rev };
+
+        const origMonths = orig.schedule.length;
+        const revMonths = rev.schedule.length;
+        const monthsSaved = Math.max(0, origMonths - revMonths);
+        const interestSaved = Math.max(0, orig.totalInterest - rev.totalInterest);
+
+        const sliderMax = Math.max(1000, Math.round(orig.emi * 2));
+        const sliderStep = sliderMax >= 20000 ? 500 : sliderMax >= 5000 ? 100 : 25;
+        els.extraMonthlySlider.max = sliderMax;
+        els.extraMonthlySlider.step = sliderStep;
+        els.extraMonthlySlider.value = Math.min(sliderMax, extra);
+
+        const pctOfEmi = orig.emi > 0 ? ((extra / orig.emi) * 100).toFixed(0) : 0;
+        els.extraPctOfEmiBadge.textContent = `+${pctOfEmi}% of EMI`;
+
+        els.prepayInterestSavedVal.textContent = formatMoney(interestSaved);
+        els.prepayTimeSavedVal.textContent = monthsSaved === 1 ? "1 Month" : `${monthsSaved} Months`;
+        els.prepayMonthsEarlierBadge.textContent = monthsSaved > 0
+          ? `Closes ${monthsSaved} Month${monthsSaved === 1 ? "" : "s"} Early`
+          : "No Extra Payment";
+        els.prepayMonthsEarlierBadge.className = `badge ${monthsSaved > 0 ? "badge-green" : "badge-navy"}`;
+
+        els.prepayRevisedMonthlyVal.textContent = formatMoney(orig.emi + extra);
+        els.prepayRevisedTenureVal.textContent = `${revMonths} Month${revMonths === 1 ? "" : "s"}`;
+        els.prepayRevisedInterestVal.textContent = formatMoney(rev.totalInterest);
+
+        els.prepaySummaryTableBody.innerHTML = `
+          <tr>
+            <td><strong>Monthly Payment</strong></td>
+            <td>${formatMoney(orig.emi)}</td>
+            <td><strong>${formatMoney(orig.emi + extra)}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Repayment Period</strong></td>
+            <td>${origMonths} months (${(origMonths / 12).toFixed(1)} yrs)</td>
+            <td style="color:var(--green-700);font-weight:700;">${revMonths} months (${(revMonths / 12).toFixed(1)} yrs)</td>
+          </tr>
+          <tr>
+            <td><strong>Total Interest</strong></td>
+            <td style="color:var(--red-600);">${formatMoney(orig.totalInterest)}</td>
+            <td style="color:var(--green-700);font-weight:700;">${formatMoney(rev.totalInterest)}</td>
+          </tr>
+          <tr>
+            <td><strong>Total Repayment</strong></td>
+            <td>${formatMoney(orig.totalRepayment)}</td>
+            <td><strong>${formatMoney(rev.totalRepayment)}</strong></td>
+          </tr>
+        `;
+
+        if (orig.schedule.length === 0) {
+          els.prepayCompareHead.innerHTML = `<tr><th>Month</th><th>Status</th></tr>`;
+          els.prepayCompareBody.innerHTML = `<tr><td colspan="2" style="text-align:center; color:var(--text-muted);">Enter a valid loan amount above to compare schedules.</td></tr>`;
+          return;
+        }
+
+        if (state.prepayView === "month") {
+          els.prepayCompareHead.innerHTML = `
+            <tr>
+              <th>Month</th>
+              <th>Original EMI</th>
+              <th>Original Balance</th>
+              <th>Revised Payment</th>
+              <th>Revised Balance</th>
+              <th>Balance Reduction</th>
+            </tr>
+          `;
+          els.prepayCompareBody.innerHTML = orig.schedule.map((oRow, idx) => {
+            const rRow = rev.schedule[idx];
+            const revPaid = rRow ? formatMoney(rRow.emi) : `<span class="badge badge-green">Closed</span>`;
+            const revBal = rRow ? rRow.balance : 0;
+            const balDiff = oRow.balance - revBal;
+            return `
+              <tr>
+                <td>Month ${oRow.month}</td>
+                <td>${formatMoney(oRow.emi)}</td>
+                <td>${formatMoney(oRow.balance)}</td>
+                <td>${revPaid}</td>
+                <td style="font-weight:600; color:${revBal === 0 ? "var(--green-700)" : "var(--navy-900)"};">${formatMoney(revBal)}</td>
+                <td style="color:var(--green-700); font-weight:600;">${balDiff > 0 ? "-" + formatMoney(balDiff) : formatMoney(0)}</td>
+              </tr>
+            `;
+          }).join("");
+        } else {
+          els.prepayCompareHead.innerHTML = `
+            <tr>
+              <th>Year</th>
+              <th>Original Annual Paid</th>
+              <th>Original Year-End Balance</th>
+              <th>Revised Annual Paid</th>
+              <th>Revised Year-End Balance</th>
+              <th>Interest Saved (Year)</th>
+            </tr>
+          `;
+          els.prepayCompareBody.innerHTML = orig.yearly.map((oYr, idx) => {
+            const rYr = rev.yearly[idx];
+            const revPaid = rYr ? formatMoney(rYr.emi) : `<span class="badge badge-green">Loan Closed</span>`;
+            const revBal = rYr ? rYr.endBalance : 0;
+            const yrInterestSaved = oYr.interest - (rYr ? rYr.interest : 0);
+            return `
+              <tr>
+                <td>Year ${oYr.year}</td>
+                <td>${formatMoney(oYr.emi)}</td>
+                <td>${formatMoney(oYr.endBalance)}</td>
+                <td>${revPaid}</td>
+                <td style="font-weight:600; color:${revBal === 0 ? "var(--green-700)" : "var(--navy-900)"};">${formatMoney(revBal)}</td>
+                <td style="color:var(--green-700); font-weight:600;">${formatMoney(Math.max(0, yrInterestSaved))}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      function updateEligibility() {
+        const salary = Math.max(0, Number(els.eligSalaryInput.value) || 0);
+        const existing = Math.max(0, Number(els.eligExistingEmiInput.value) || 0);
+        const rate = Math.max(0, Number(els.eligRateInput.value) || 0);
+        const tenureYears = Math.max(0.5, Number(els.eligTenureInput.value) || 1);
+        const foir = Number(els.eligFoirSelect.value) || 0.40;
+        const foirPct = Math.round(foir * 100);
+
+        els.eligFoirBadge.textContent = `${foirPct}% Cap`;
+        els.eligAssumedPctText.textContent = `${foirPct}%`;
+
+        const totalCeiling = salary * foir;
+        const availableEmi = Math.max(0, totalCeiling - existing);
+        const n = Math.round(tenureYears * 12);
+        const r = rate / 12 / 100;
+
+        let maxLoan = 0;
+        if (availableEmi > 0) {
+          if (r === 0) {
+            maxLoan = availableEmi * n;
+          } else {
+            const factor = Math.pow(1 + r, n);
+            maxLoan = availableEmi * ((factor - 1) / (r * factor));
+          }
+        }
+
+        const remainingPostEmi = salary - existing - availableEmi;
+
+        els.eligMaxLoanVal.textContent = formatMoney(maxLoan);
+        els.eligMaxEmiVal.textContent = formatMoney(availableEmi);
+        els.eligTotalCeilingVal.textContent = formatMoney(totalCeiling);
+        els.eligLessExistingVal.textContent = formatMoney(existing);
+        els.eligRemainingVal.textContent = formatMoney(remainingPostEmi);
+        els.eligActionNotice.style.display = "none";
+
+        if (salary <= 0) {
+          els.eligStatusBanner.className = "status-banner amber";
+          els.eligStatusTitle.textContent = "Enter Monthly Take-Home Salary";
+          els.eligStatusText.textContent = "Provide your net monthly salary on the left to estimate borrowing capacity.";
+        } else if (availableEmi <= 0) {
+          els.eligStatusBanner.className = "status-banner red";
+          els.eligStatusTitle.textContent = "Existing EMIs Exceed Selected Guideline Limit";
+          els.eligStatusText.textContent = `Your existing EMIs (${formatMoney(existing)}) already reach or exceed ${foirPct}% of your salary (${formatMoney(totalCeiling)}). Paying down existing debt is recommended before taking a new loan.`;
+        } else {
+          els.eligStatusBanner.className = "status-banner green";
+          els.eligStatusTitle.textContent = "Estimated Borrowing Capacity Available";
+          els.eligStatusText.textContent = `At ${rate.toFixed(2)}% p.a. over ${tenureYears} year${tenureYears === 1 ? "" : "s"}, an EMI of ${formatMoney(availableEmi)} supports up to ${formatMoney(maxLoan)}, leaving ${formatMoney(remainingPostEmi)} monthly for living expenses and savings.`;
+        }
+
+        return { maxLoan, rate, tenureYears };
+      }
+
+      function resetBankFormMode() {
+        state.editingBankId = null;
+        els.bankFormHeading.textContent = "Add Bank / Lender Loan Offer";
+        els.bankSubmitBtn.textContent = "+ Add Bank Offer to Comparison";
+        els.bankCancelEditBtn.style.display = "none";
+        els.bankFormError.style.display = "none";
+      }
+
+      function renderBankOffers() {
+        const sortBy = els.bankSortSelect.value;
+
+        if (state.bankOffers.length === 0) {
+          els.bankComparisonSummary.innerHTML = `
+            <div class="status-banner navy" style="margin-top:0; margin-bottom: 14px;">
+              <div class="status-dot"></div>
+              <div>
+                <div style="font-weight:700;">No bank offers added yet</div>
+                <div style="font-size:0.86rem;">Enter real loan quotes from different banks using the form above to compare EMIs, processing fees, and total repayment side-by-side.</div>
+              </div>
+            </div>
+          `;
+          els.bankTableBody.innerHTML = "";
+          return;
+        }
+
+        const computed = state.bankOffers.map(offer => {
+          const months = Math.round(offer.tenureYears * 12);
+          const calc = calculateLoan(offer.amount, offer.rate, months, 0);
+          const feeAmt = offer.feeType === "percent"
+            ? offer.amount * (offer.feeValue / 100)
+            : offer.feeValue;
+          const totalCostWithFees = calc.totalRepayment + feeAmt;
+
+          return {
+            ...offer,
+            months,
+            emi: calc.emi,
+            totalInterest: calc.totalInterest,
+            feeAmt,
+            totalCostWithFees
+          };
+        });
+
+        computed.sort((a, b) => {
+          if (sortBy === "emi") return a.emi - b.emi;
+          if (sortBy === "rate") return a.rate - b.rate;
+          return a.totalCostWithFees - b.totalCostWithFees;
+        });
+
+        const minTotalCost = Math.min(...computed.map(o => o.totalCostWithFees));
+        const minEmi = Math.min(...computed.map(o => o.emi));
+        const bestTotalOffer = computed.find(o => o.totalCostWithFees === minTotalCost);
+
+        if (computed.length >= 2) {
+          const maxTotalCost = Math.max(...computed.map(o => o.totalCostWithFees));
+          const spread = maxTotalCost - minTotalCost;
+          els.bankComparisonSummary.innerHTML = `
+            <div class="status-banner green" style="margin-top:0; margin-bottom:14px;">
+              <div class="status-dot"></div>
+              <div>
+                <div style="font-weight:700;">Best Overall Cost: ${escapeHtml(bestTotalOffer.bankName)} (${formatMoney(bestTotalOffer.totalCostWithFees)} total including fees)</div>
+                <div style="font-size:0.86rem;">Comparing ${computed.length} offers: choosing the lowest-cost offer saves up to <strong>${formatMoney(spread)}</strong> compared to the highest-cost quote.</div>
+              </div>
+            </div>
+          `;
+        } else {
+          els.bankComparisonSummary.innerHTML = `
+            <div class="status-banner navy" style="margin-top:0; margin-bottom:14px;">
+              <div class="status-dot"></div>
+              <div>
+                <div style="font-weight:700;">1 offer entered — add at least one more bank quote to compare</div>
+                <div style="font-size:0.86rem;">Add another lender's quote above to see savings and EMI differences.</div>
+              </div>
+            </div>
+          `;
+        }
+
+        els.bankTableBody.innerHTML = computed.map(offer => {
+          const isLowestCost = offer.totalCostWithFees === minTotalCost && computed.length > 1;
+          const isLowestEmi = offer.emi === minEmi && computed.length > 1;
+          const extraCost = offer.totalCostWithFees - minTotalCost;
+
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--navy-900);">${escapeHtml(offer.bankName)}</div>
+                <div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap;">
+                  ${isLowestCost ? `<span class="badge badge-green">Lowest Total Cost</span>` : ""}
+                  ${isLowestEmi ? `<span class="badge badge-navy">Lowest EMI</span>` : ""}
+                </div>
+              </td>
+              <td>${formatMoney(offer.amount)}</td>
+              <td>
+                <div><strong>${offer.rate.toFixed(2)}%</strong> p.a.</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${offer.tenureYears} yrs (${offer.months} mo)</div>
+              </td>
+              <td><strong>${formatMoney(offer.emi)}</strong></td>
+              <td>
+                <div>${formatMoney(offer.feeAmt)}</div>
+                <div style="font-size:0.76rem; color:var(--text-muted);">${offer.feeType === "percent" ? offer.feeValue + "% of loan" : "Flat fee"}</div>
+              </td>
+              <td style="color:var(--red-600);">${formatMoney(offer.totalInterest)}</td>
+              <td>
+                <div><strong>${formatMoney(offer.totalCostWithFees)}</strong></div>
+                ${computed.length > 1 && extraCost > 1
+                  ? `<div style="font-size:0.76rem; color:var(--red-600);">+${formatMoney(extraCost)} vs best</div>`
+                  : ""}
+              </td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm bank-edit-btn" data-id="${offer.id}">Edit</button>
+                  <button type="button" class="btn btn-secondary btn-sm bank-load-btn" data-id="${offer.id}">Load</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm bank-del-btn" data-id="${offer.id}">Remove</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        els.bankTableBody.querySelectorAll(".bank-edit-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = state.bankOffers.find(o => o.id === Number(btn.dataset.id));
+            if (!target) return;
+            state.editingBankId = target.id;
+            els.bankNameInput.value = target.bankName;
+            els.bankAmountInput.value = target.amount;
+            els.bankRateInput.value = target.rate;
+            els.bankTenureInput.value = target.tenureYears;
+            setBankFeeType(target.feeType);
+            els.bankFeeInput.value = target.feeValue;
+            els.bankFormHeading.textContent = `Edit Offer: ${target.bankName}`;
+            els.bankSubmitBtn.textContent = "Save Changes";
+            els.bankCancelEditBtn.style.display = "inline-flex";
+            els.bankNameInput.focus();
+          });
+        });
+
+        els.bankTableBody.querySelectorAll(".bank-load-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = state.bankOffers.find(o => o.id === Number(btn.dataset.id));
+            if (!target) return;
+            loadIntoMainCalculator(target.amount, target.rate, target.tenureYears);
+            switchTab("calculator");
+          });
+        });
+
+        els.bankTableBody.querySelectorAll(".bank-del-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.id);
+            if (state.editingBankId === id) resetBankFormMode();
+            state.bankOffers = state.bankOffers.filter(o => o.id !== id);
+            renderBankOffers();
+          });
+        });
+      }
+
+      function calculateFinancialHealthScore(salary, existingEmi, proposedEmi, emergencySavings) {
+        if (salary <= 0) {
+          return {
+            score: 0,
+            hasSavings: emergencySavings !== null,
+            rating: "Incomplete",
+            tone: "amber",
+            factors: [
+              { label: "EMI-to-Income Ratio", earned: 0, max: 40, detail: "Enter monthly salary" },
+              { label: "Existing Debt Obligations", earned: 0, max: 20, detail: "Enter monthly salary" },
+              { label: "Remaining Monthly Income", earned: 0, max: 25, detail: "Enter monthly salary" },
+              { label: "Emergency Savings Reserve", earned: 0, max: 15, detail: "Optional" }
+            ]
+          };
+        }
+
+        const totalEmi = existingEmi + proposedEmi;
+        const emiRatio = (totalEmi / salary) * 100;
+        const existingRatio = (existingEmi / salary) * 100;
+        const remaining = salary - totalEmi;
+        const remainingPct = (remaining / salary) * 100;
+
+        let emiPts = 0;
+        if (emiRatio <= 20) emiPts = 40;
+        else if (emiRatio <= 30) emiPts = 40 - ((emiRatio - 20) / 10) * 6;
+        else if (emiRatio <= 40) emiPts = 34 - ((emiRatio - 30) / 10) * 10;
+        else if (emiRatio <= 50) emiPts = 24 - ((emiRatio - 40) / 10) * 12;
+        else if (emiRatio <= 65) emiPts = 12 - ((emiRatio - 50) / 15) * 9;
+        else emiPts = 0;
+
+        let existingPts = 0;
+        if (existingRatio <= 0) existingPts = 20;
+        else if (existingRatio <= 10) existingPts = 20 - (existingRatio / 10) * 3;
+        else if (existingRatio <= 20) existingPts = 17 - ((existingRatio - 10) / 10) * 5;
+        else if (existingRatio <= 35) existingPts = 12 - ((existingRatio - 20) / 15) * 7;
+        else existingPts = Math.max(0, 5 - ((existingRatio - 35) / 15) * 5);
+
+        let remainPts = 0;
+        if (remaining <= 0) remainPts = 0;
+        else if (remainingPct >= 60) remainPts = 25;
+        else if (remainingPct >= 40) remainPts = 18 + ((remainingPct - 40) / 20) * 7;
+        else if (remainingPct >= 25) remainPts = 10 + ((remainingPct - 25) / 15) * 8;
+        else remainPts = (remainingPct / 25) * 10;
+
+        const hasSavings = emergencySavings !== null && Number.isFinite(emergencySavings);
+        let savingsPts = 0;
+        let monthsCovered = 0;
+        if (hasSavings) {
+          monthsCovered = emergencySavings / salary;
+          if (monthsCovered >= 6) savingsPts = 15;
+          else if (monthsCovered >= 3) savingsPts = 10 + ((monthsCovered - 3) / 3) * 5;
+          else if (monthsCovered >= 1) savingsPts = 5 + ((monthsCovered - 1) / 2) * 5;
+          else savingsPts = Math.max(0, monthsCovered * 5);
+        }
+
+        const rawCore = emiPts + existingPts + remainPts;
+        const finalScore = hasSavings
+          ? Math.round(rawCore + savingsPts)
+          : Math.round((rawCore / 85) * 100);
+
+        const clampedScore = Math.max(0, Math.min(100, finalScore));
+
+        let rating = "Strong";
+        let tone = "green";
+        if (remaining < 0 || clampedScore < 50) {
+          rating = "High Risk";
+          tone = "red";
+        } else if (clampedScore < 75) {
+          rating = "Moderate";
+          tone = "amber";
+        }
+
+        return {
+          score: clampedScore,
+          hasSavings,
+          rating,
+          tone,
+          factors: [
+            {
+              label: "EMI-to-Income Ratio",
+              earned: Math.round(emiPts),
+              max: 40,
+              detail: `${emiRatio.toFixed(1)}% of salary`
+            },
+            {
+              label: "Existing Debt Obligations",
+              earned: Math.round(existingPts),
+              max: 20,
+              detail: `${existingRatio.toFixed(1)}% prior EMIs`
+            },
+            {
+              label: "Remaining Monthly Income",
+              earned: Math.round(remainPts),
+              max: 25,
+              detail: `${formatMoney(remaining)} left (${Math.max(0, remainingPct).toFixed(0)}%)`
+            },
+            {
+              label: "Emergency Savings Coverage",
+              earned: hasSavings ? Math.round(savingsPts) : null,
+              max: 15,
+              detail: hasSavings ? `${monthsCovered.toFixed(1)} months of salary` : "Not entered (excluded)"
+            }
+          ]
+        };
+      }
+
+      function renderHealthScore(health) {
+        const strokeColor = health.tone === "green" ? "#16a34a" : health.tone === "red" ? "#dc2626" : "#d97706";
+        const r = 68;
+        const cx = 90;
+        const cy = 90;
+        const circ = 2 * Math.PI * r;
+        const dash = (health.score / 100) * circ;
+
+        els.healthGaugeSvg.innerHTML = `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="16"></circle>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="16"
+            stroke-linecap="round"
+            stroke-dasharray="${dash} ${circ}"
+            transform="rotate(-90 ${cx} ${cy})"
+            style="transition: stroke-dasharray 0.35s ease, stroke 0.25s ease;"></circle>
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="34" font-weight="800" fill="#0b2239">${health.score}</text>
+          <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">OUT OF 100</text>
+        `;
+
+        const badgeClass = health.tone === "green" ? "badge-green" : health.tone === "red" ? "badge-red" : "badge-amber";
+        els.healthScoreRatingBadge.className = `badge ${badgeClass}`;
+        els.healthScoreRatingBadge.textContent = `${health.rating} (${health.score}/100)`;
+
+        els.quickHealthScorePill.className = `badge ${badgeClass}`;
+        els.quickHealthScorePill.textContent = `Health Score: ${health.score}/100`;
+
+        els.healthSavingsModeNote.textContent = health.hasSavings
+          ? "Includes your emergency savings reserve (100-pt full model)."
+          : "Emergency savings blank: scaled from 85 core cash-flow pts.";
+
+        els.healthBreakdownList.innerHTML = health.factors.map(f => {
+          const isSkipped = f.earned === null;
+          const pct = isSkipped ? 0 : Math.min(100, (f.earned / f.max) * 100);
+          const barColor = isSkipped ? "#94a3b8" : pct >= 70 ? "#16a34a" : pct >= 45 ? "#d97706" : "#dc2626";
+          return `
+            <div class="score-factor-row">
+              <div class="score-factor-head">
+                <span>${f.label} <span style="color:var(--text-muted); font-weight:500;">(${f.detail})</span></span>
+                <span>${isSkipped ? "Optional" : `${f.earned} / ${f.max} pts`}</span>
+              </div>
+              <div class="mini-track">
+                <div class="mini-fill" style="width:${pct}%; background:${barColor};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function updateAffordability() {
+        const salary = Math.max(0, Number(state.salary) || 0);
+        const existing = Math.max(0, Number(state.existingEmi) || 0);
+        const proposed = Math.max(0, Number(state.proposedEmi) || 0);
+        const totalEmi = existing + proposed;
+        const remaining = salary - totalEmi;
+
+        els.totalMonthlyEmiVal.textContent = formatMoney(totalEmi);
+        els.remainingIncomeVal.textContent = formatMoney(remaining);
+        els.remainingIncomeVal.style.color = remaining >= 0 ? "var(--green-700)" : "var(--red-600)";
+
+        const health = calculateFinancialHealthScore(salary, existing, proposed, state.emergencySavings);
+        renderHealthScore(health);
+
+        if (salary <= 0) {
+          els.emiRatioVal.textContent = "—";
+          els.meterPctLabel.textContent = "Enter salary";
+          els.affordabilityMeter.style.width = "0%";
+          setAffordabilityStyle("amber", "Enter Monthly Salary", "Provide your net take-home monthly salary to evaluate your EMI-to-income ratio.");
+          return;
+        }
+
+        const ratio = (totalEmi / salary) * 100;
+        const ratioRounded = ratio.toFixed(1);
+        els.emiRatioVal.textContent = `${ratioRounded}%`;
+        els.meterPctLabel.textContent = `${ratioRounded}%`;
+        els.affordabilityMeter.style.width = `${Math.min(100, ratio)}%`;
+
+        if (remaining < 0 || ratio > 50) {
+          els.affordabilityMeter.style.backgroundColor = "var(--red-600)";
+          setAffordabilityStyle(
+            "red",
+            "High Repayment Burden",
+            `Combined EMIs consume ${ratioRounded}% of your salary, leaving ${formatMoney(remaining)} per month. This leaves thin room for living costs or emergencies—consider reducing the loan amount or extending tenure.`
+          );
+        } else if (ratio > 35) {
+          els.affordabilityMeter.style.backgroundColor = "#d97706";
+          setAffordabilityStyle(
+            "amber",
+            "Moderate Repayment Pressure",
+            `Combined EMIs take ${ratioRounded}% of your monthly salary (remaining: ${formatMoney(remaining)}). Manageable if your essential living expenses are low, though a slight buffer adjustment is advisable.`
+          );
+        } else {
+          els.affordabilityMeter.style.backgroundColor = "var(--green-600)";
+          setAffordabilityStyle(
+            "green",
+            "Affordable Loan Burden",
+            `Combined EMIs represent ${ratioRounded}% of your monthly salary, leaving ${formatMoney(remaining)} for monthly expenses and savings.`
+          );
+        }
+      }
+
+      function setAffordabilityStyle(tone, title, message) {
+        els.affordabilityDetailBanner.className = `status-banner ${tone}`;
+        els.affordDetailTitle.textContent = title;
+        els.affordDetailText.textContent = message;
+
+        els.affordabilityBadge.className = `badge ${tone === "green" ? "badge-green" : tone === "red" ? "badge-red" : "badge-amber"}`;
+        els.affordabilityBadge.textContent = tone === "green" ? "Affordable" : tone === "red" ? "High Burden" : "Moderate";
+
+        els.quickAffordabilityBanner.className = `status-banner ${tone}`;
+        els.quickAffordTitle.textContent = title;
+        els.quickAffordText.textContent = message;
+      }
+
+      function updateComparison() {
+        const aP = Math.max(0, Number(els.compAmountA.value) || 0);
+        const aR = Math.max(0, Number(els.compRateA.value) || 0);
+        const aT = Math.max(1, Math.round((Number(els.compTenureA.value) || 1) * 12));
+
+        const bP = Math.max(0, Number(els.compAmountB.value) || 0);
+        const bR = Math.max(0, Number(els.compRateB.value) || 0);
+        const bT = Math.max(1, Math.round((Number(els.compTenureB.value) || 1) * 12));
+
+        const resA = calculateLoan(aP, aR, aT);
+        const resB = calculateLoan(bP, bR, bT);
+
+        const diffEmi = resB.emi - resA.emi;
+        const diffInt = resB.totalInterest - resA.totalInterest;
+        const diffTot = resB.totalRepayment - resA.totalRepayment;
+
+        function fmtDiff(val, suffix = "") {
+          const sign = val > 0.5 ? "+" : val < -0.5 ? "-" : "";
+          const cls = val > 0.5 ? "color:var(--red-600);font-weight:700;" : val < -0.5 ? "color:var(--green-700);font-weight:700;" : "";
+          return `<span style="${cls}">${sign}${formatMoney(Math.abs(val))}${suffix}</span>`;
+        }
+
+        els.compareTableBody.innerHTML = `
+          <tr>
+            <td><strong>Loan Amount</strong></td>
+            <td>${formatMoney(aP)}</td>
+            <td>${formatMoney(bP)}</td>
+            <td>${fmtDiff(bP - aP)}</td>
+          </tr>
+          <tr>
+            <td><strong>Interest Rate</strong></td>
+            <td>${aR.toFixed(2)}% p.a.</td>
+            <td>${bR.toFixed(2)}% p.a.</td>
+            <td>${(bR - aR) >= 0 ? "+" : ""}${(bR - aR).toFixed(2)}%</td>
+          </tr>
+          <tr>
+            <td><strong>Tenure</strong></td>
+            <td>${aT} months</td>
+            <td>${bT} months</td>
+            <td>${(bT - aT) >= 0 ? "+" : ""}${bT - aT} months</td>
+          </tr>
+          <tr>
+            <td><strong>Monthly EMI</strong></td>
+            <td><strong>${formatMoney(resA.emi)}</strong></td>
+            <td><strong>${formatMoney(resB.emi)}</strong></td>
+            <td>${fmtDiff(diffEmi, "/mo")}</td>
+          </tr>
+          <tr>
+            <td><strong>Total Interest Cost</strong></td>
+            <td>${formatMoney(resA.totalInterest)}</td>
+            <td>${formatMoney(resB.totalInterest)}</td>
+            <td>${fmtDiff(diffInt)}</td>
+          </tr>
+          <tr>
+            <td><strong>Total Repayment</strong></td>
+            <td><strong>${formatMoney(resA.totalRepayment)}</strong></td>
+            <td><strong>${formatMoney(resB.totalRepayment)}</strong></td>
+            <td>${fmtDiff(diffTot)}</td>
+          </tr>
+        `;
+
+        if (Math.abs(diffTot) < 1) {
+          els.compareVerdictBanner.className = "status-banner green";
+          els.compareVerdictTitle.textContent = "Both offers have virtually identical total repayment";
+          els.compareVerdictDesc.textContent = "Compare processing fees or flexibility terms to decide.";
+        } else if (diffTot > 0) {
+          els.compareVerdictBanner.className = "status-banner green";
+          els.compareVerdictTitle.textContent = `Offer A saves ${formatMoney(diffTot)} in total repayment`;
+          els.compareVerdictDesc.textContent = `Offer A costs ${formatMoney(diffInt)} less in interest than Offer B. ${diffEmi < 0 ? `However, Offer B has a lower monthly EMI by ${formatMoney(Math.abs(diffEmi))}.` : `Offer A also has a lower monthly EMI by ${formatMoney(diffEmi)}.`}`;
+        } else {
+          els.compareVerdictBanner.className = "status-banner green";
+          els.compareVerdictTitle.textContent = `Offer B saves ${formatMoney(Math.abs(diffTot))} in total repayment`;
+          els.compareVerdictDesc.textContent = `Offer B costs ${formatMoney(Math.abs(diffInt))} less in interest than Offer A. ${diffEmi > 0 ? `Note that Offer B requires ${formatMoney(diffEmi)} more per month.` : `Offer B also reduces your monthly EMI by ${formatMoney(Math.abs(diffEmi))}.`}`;
+        }
+      }
+
+      function loadIntoMainCalculator(amount, rate, tenureYears) {
+        state.loanAmount = Math.round(amount);
+        state.interestRate = Number(rate.toFixed(2));
+
+        const totalMonths = Math.max(1, Math.round(tenureYears * 12));
+        if (totalMonths % 12 === 0) {
+          state.tenureUnit = "years";
+          state.tenureValue = totalMonths / 12;
+          els.unitYearsBtn.classList.add("active");
+          els.unitMonthsBtn.classList.remove("active");
+          els.tenureSlider.min = 1;
+          els.tenureSlider.max = 30;
+          els.tenureUnitLabel.textContent = "Years";
+          els.tenureMinLabel.textContent = "1 Year";
+          els.tenureMaxLabel.textContent = "30 Years";
+          els.tenureSlider.value = Math.min(30, state.tenureValue);
+        } else {
+          state.tenureUnit = "months";
+          state.tenureValue = Math.min(360, totalMonths);
+          els.unitMonthsBtn.classList.add("active");
+          els.unitYearsBtn.classList.remove("active");
+          els.tenureSlider.min = 1;
+          els.tenureSlider.max = 360;
+          els.tenureUnitLabel.textContent = "Months";
+          els.tenureMinLabel.textContent = "1 Month";
+          els.tenureMaxLabel.textContent = "360 Months";
+          els.tenureSlider.value = Math.min(360, state.tenureValue);
+        }
+
+        els.loanAmountInput.value = state.loanAmount;
+        els.loanAmountSlider.value = Math.min(Number(els.loanAmountSlider.max), Math.max(Number(els.loanAmountSlider.min), state.loanAmount));
+        els.interestRateInput.value = state.interestRate;
+        els.interestRateSlider.value = Math.min(25, Math.max(1, state.interestRate));
+        els.tenureInput.value = state.tenureValue;
+
+        updateAll();
+      }
+
+      let latestCalculation = null;
+
+      function updateAll() {
+        const months = getTenureMonths();
+        const res = calculateLoan(state.loanAmount, state.interestRate, months);
+        latestCalculation = res;
+
+        els.totalMonthsBadge.textContent = `${months} Month${months === 1 ? "" : "s"}`;
+        els.monthlyEmiVal.textContent = formatMoney(res.emi);
+        els.principalVal.textContent = formatMoney(state.loanAmount);
+        els.totalInterestVal.textContent = formatMoney(res.totalInterest);
+        els.totalRepaymentVal.textContent = formatMoney(res.totalRepayment);
+
+        const intShare = res.totalRepayment > 0 ? (res.totalInterest / res.totalRepayment) * 100 : 0;
+        els.interestPctVal.textContent = `${intShare.toFixed(1)}% of total`;
+
+        if (state.autoSyncEmi) {
+          state.proposedEmi = Math.round(res.emi);
+          els.proposedEmiInput.value = state.proposedEmi;
+        }
+
+        if (state.prepayAutoSync) {
+          state.prepayAmount = state.loanAmount;
+          state.prepayRate = state.interestRate;
+          state.prepayTenureMonths = months;
+          els.prepayAmountInput.value = state.prepayAmount;
+          els.prepayRateInput.value = state.prepayRate;
+          els.prepayTenureMonthsInput.value = state.prepayTenureMonths;
+        }
+
+        renderDonutChart(state.loanAmount, res.totalInterest);
+        renderProgressChart(res.yearly, state.loanAmount);
+        renderSchedule(res);
+        updateAffordability();
+        updateComparison();
+        updatePrepayment();
+        updateEligibility();
+        renderBankOffers();
+      }
+
+      els.loanAmountInput.addEventListener("input", () => {
+        state.loanAmount = Math.max(0, Number(els.loanAmountInput.value) || 0);
+        els.loanAmountSlider.value = Math.min(Number(els.loanAmountSlider.max), Math.max(Number(els.loanAmountSlider.min), state.loanAmount));
+        updateAll();
+      });
+
+      els.loanAmountSlider.addEventListener("input", () => {
+        state.loanAmount = Number(els.loanAmountSlider.value);
+        els.loanAmountInput.value = state.loanAmount;
+        updateAll();
+      });
+
+      els.interestRateInput.addEventListener("input", () => {
+        state.interestRate = Math.min(40, Math.max(0, Number(els.interestRateInput.value) || 0));
+        els.interestRateSlider.value = Math.min(25, Math.max(1, state.interestRate));
+        updateAll();
+      });
+
+      els.interestRateSlider.addEventListener("input", () => {
+        state.interestRate = Number(els.interestRateSlider.value);
+        els.interestRateInput.value = state.interestRate;
+        updateAll();
+      });
+
+      els.tenureInput.addEventListener("input", () => {
+        const maxAllowed = state.tenureUnit === "years" ? 30 : 360;
+        state.tenureValue = Math.min(maxAllowed, Math.max(1, Number(els.tenureInput.value) || 1));
+        els.tenureSlider.value = state.tenureValue;
+        updateAll();
+      });
+
+      els.tenureSlider.addEventListener("input", () => {
+        state.tenureValue = Number(els.tenureSlider.value);
+        els.tenureInput.value = state.tenureValue;
+        updateAll();
+      });
+
+      function setTenureUnit(unit) {
+        if (state.tenureUnit === unit) return;
+        state.tenureUnit = unit;
+        if (unit === "years") {
+          state.tenureValue = Math.max(1, Math.round(state.tenureValue / 12));
+          els.tenureSlider.min = 1;
+          els.tenureSlider.max = 30;
+          els.tenureUnitLabel.textContent = "Years";
+          els.tenureMinLabel.textContent = "1 Year";
+          els.tenureMaxLabel.textContent = "30 Years";
+          els.unitYearsBtn.classList.add("active");
+          els.unitMonthsBtn.classList.remove("active");
+        } else {
+          state.tenureValue = Math.min(360, Math.max(1, Math.round(state.tenureValue * 12)));
+          els.tenureSlider.min = 1;
+          els.tenureSlider.max = 360;
+          els.tenureUnitLabel.textContent = "Months";
+          els.tenureMinLabel.textContent = "1 Month";
+          els.tenureMaxLabel.textContent = "360 Months";
+          els.unitMonthsBtn.classList.add("active");
+          els.unitYearsBtn.classList.remove("active");
+        }
+        els.tenureInput.value = state.tenureValue;
+        els.tenureSlider.value = state.tenureValue;
+        updateAll();
+      }
+
+      els.unitYearsBtn.addEventListener("click", () => setTenureUnit("years"));
+      els.unitMonthsBtn.addEventListener("click", () => setTenureUnit("months"));
+
+      els.resetCalcBtn.addEventListener("click", () => {
+        const defaultAmt = state.currency === "INR" ? 500000 : 25000;
+        loadIntoMainCalculator(defaultAmt, 9.5, 5);
+      });
+
+      els.goToAffordabilityBtn.addEventListener("click", () => switchTab("affordability"));
+      els.openSalaryTabLink.addEventListener("click", () => switchTab("affordability"));
+      els.goToPrepayBtn.addEventListener("click", () => switchTab("prepayment"));
+
+      function copyMainToOfferA() {
+        els.compAmountA.value = state.loanAmount;
+        els.compRateA.value = state.interestRate;
+        els.compTenureA.value = (getTenureMonths() / 12).toFixed(2).replace(/\.?0+$/, "");
+        updateComparison();
+      }
+
+      els.sendToOfferABtn.addEventListener("click", () => {
+        copyMainToOfferA();
+        switchTab("compare");
+      });
+
+      els.syncCalcToABtn.addEventListener("click", copyMainToOfferA);
+
+      els.swapOffersBtn.addEventListener("click", () => {
+        const tmpAmt = els.compAmountA.value;
+        const tmpRate = els.compRateA.value;
+        const tmpTen = els.compTenureA.value;
+
+        els.compAmountA.value = els.compAmountB.value;
+        els.compRateA.value = els.compRateB.value;
+        els.compTenureA.value = els.compTenureB.value;
+
+        els.compAmountB.value = tmpAmt;
+        els.compRateB.value = tmpRate;
+        els.compTenureB.value = tmpTen;
+
+        updateComparison();
+      });
+
+      [els.compAmountA, els.compRateA, els.compTenureA, els.compAmountB, els.compRateB, els.compTenureB].forEach(input => {
+        input.addEventListener("input", updateComparison);
+      });
+
+      function syncPrepayFromMain() {
+        state.prepayAmount = state.loanAmount;
+        state.prepayRate = state.interestRate;
+        state.prepayTenureMonths = getTenureMonths();
+        els.prepayAmountInput.value = state.prepayAmount;
+        els.prepayRateInput.value = state.prepayRate;
+        els.prepayTenureMonthsInput.value = state.prepayTenureMonths;
+        updatePrepayment();
+      }
+
+      els.prepayAutoSyncCheck.addEventListener("change", () => {
+        state.prepayAutoSync = els.prepayAutoSyncCheck.checked;
+        if (state.prepayAutoSync) syncPrepayFromMain();
+      });
+
+      els.prepaySyncMainBtn.addEventListener("click", syncPrepayFromMain);
+
+      [els.prepayAmountInput, els.prepayRateInput, els.prepayTenureMonthsInput].forEach(inp => {
+        inp.addEventListener("input", () => {
+          state.prepayAutoSync = false;
+          els.prepayAutoSyncCheck.checked = false;
+          state.prepayAmount = Math.max(0, Number(els.prepayAmountInput.value) || 0);
+          state.prepayRate = Math.min(40, Math.max(0, Number(els.prepayRateInput.value) || 0));
+          state.prepayTenureMonths = Math.max(1, Math.round(Number(els.prepayTenureMonthsInput.value) || 1));
+          updatePrepayment();
+        });
+      });
+
+      els.extraMonthlyInput.addEventListener("input", () => {
+        state.extraMonthly = Math.max(0, Number(els.extraMonthlyInput.value) || 0);
+        updatePrepayment();
+      });
+
+      els.extraMonthlySlider.addEventListener("input", () => {
+        state.extraMonthly = Number(els.extraMonthlySlider.value);
+        els.extraMonthlyInput.value = state.extraMonthly;
+        updatePrepayment();
+      });
+
+      document.querySelectorAll(".prepay-quick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pct = Number(btn.dataset.pct);
+          const base = calculateLoan(state.prepayAmount, state.prepayRate, state.prepayTenureMonths, 0);
+          state.extraMonthly = Math.round(base.emi * pct);
+          els.extraMonthlyInput.value = state.extraMonthly;
+          updatePrepayment();
+        });
+      });
+
+      els.prepayViewMonthBtn.addEventListener("click", () => {
+        state.prepayView = "month";
+        els.prepayViewMonthBtn.classList.add("active");
+        els.prepayViewYearBtn.classList.remove("active");
+        updatePrepayment();
+      });
+
+      els.prepayViewYearBtn.addEventListener("click", () => {
+        state.prepayView = "year";
+        els.prepayViewYearBtn.classList.add("active");
+        els.prepayViewMonthBtn.classList.remove("active");
+        updatePrepayment();
+      });
+
+      els.exportPrepayCsvBtn.addEventListener("click", () => {
+        if (!latestPrepayData || !latestPrepayData.orig.schedule.length) return;
+        const { orig, rev } = latestPrepayData;
+        const rows = [["Month", "Original Payment", "Original Balance", "Revised Payment", "Revised Balance", "Balance Reduction"]];
+        orig.schedule.forEach((oRow, idx) => {
+          const rRow = rev.schedule[idx];
+          const revPaid = rRow ? rRow.emi.toFixed(2) : "0.00";
+          const revBal = rRow ? rRow.balance.toFixed(2) : "0.00";
+          const reduction = (oRow.balance - (rRow ? rRow.balance : 0)).toFixed(2);
+          rows.push([oRow.month, oRow.emi.toFixed(2), oRow.balance.toFixed(2), revPaid, revBal, reduction]);
+        });
+        const csvContent = rows.map(r => r.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `LoanWise_Prepayment_Comparison_${state.currency}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      function setBankFeeType(type) {
+        state.bankFeeType = type;
+        els.feeTypePctBtn.classList.toggle("active", type === "percent");
+        els.feeTypeFlatBtn.classList.toggle("active", type === "flat");
+        els.bankFeeSuffix.textContent = type === "percent" ? "%" : currencyConfig[state.currency].symbol;
+      }
+
+      els.feeTypePctBtn.addEventListener("click", () => setBankFeeType("percent"));
+      els.feeTypeFlatBtn.addEventListener("click", () => setBankFeeType("flat"));
+
+      els.bankPrefillCalcBtn.addEventListener("click", () => {
+        els.bankAmountInput.value = state.loanAmount;
+        els.bankTenureInput.value = (getTenureMonths() / 12).toFixed(2).replace(/\.?0+$/, "");
+      });
+
+      els.bankCancelEditBtn.addEventListener("click", () => {
+        resetBankFormMode();
+        els.bankNameInput.value = "";
+        els.bankRateInput.value = "";
+        els.bankFeeInput.value = "0";
+      });
+
+      els.bankOfferForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const bankName = els.bankNameInput.value.trim();
+        const amount = Number(els.bankAmountInput.value);
+        const rateRaw = els.bankRateInput.value.trim();
+        const rate = Number(rateRaw);
+        const tenureYears = Number(els.bankTenureInput.value);
+        const feeValue = Math.max(0, Number(els.bankFeeInput.value) || 0);
+
+        if (!bankName) {
+          els.bankFormError.textContent = "Please enter the bank or lender name.";
+          els.bankFormError.style.display = "block";
+          return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          els.bankFormError.textContent = "Please enter a valid loan amount greater than 0.";
+          els.bankFormError.style.display = "block";
+          return;
+        }
+        if (rateRaw === "" || !Number.isFinite(rate) || rate < 0 || rate > 40) {
+          els.bankFormError.textContent = "Please enter the quoted annual interest rate (0% to 40%).";
+          els.bankFormError.style.display = "block";
+          return;
+        }
+        if (!Number.isFinite(tenureYears) || tenureYears <= 0) {
+          els.bankFormError.textContent = "Please enter a valid loan tenure in years.";
+          els.bankFormError.style.display = "block";
+          return;
+        }
+
+        els.bankFormError.style.display = "none";
+
+        if (state.editingBankId !== null) {
+          state.bankOffers = state.bankOffers.map(o =>
+            o.id === state.editingBankId
+              ? { ...o, bankName, amount, rate, tenureYears, feeType: state.bankFeeType, feeValue }
+              : o
+          );
+          resetBankFormMode();
+        } else {
+          state.bankOffers.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            bankName,
+            amount,
+            rate,
+            tenureYears,
+            feeType: state.bankFeeType,
+            feeValue
+          });
+        }
+
+        els.bankNameInput.value = "";
+        els.bankRateInput.value = "";
+        renderBankOffers();
+      });
+
+      els.clearBankOffersBtn.addEventListener("click", () => {
+        state.bankOffers = [];
+        resetBankFormMode();
+        renderBankOffers();
+      });
+
+      els.bankSortSelect.addEventListener("change", renderBankOffers);
+
+      [els.eligSalaryInput, els.eligExistingEmiInput, els.eligRateInput, els.eligTenureInput, els.eligFoirSelect].forEach(el => {
+        el.addEventListener("input", updateEligibility);
+        el.addEventListener("change", updateEligibility);
+      });
+
+      els.eligSyncSalaryBtn.addEventListener("click", () => {
+        els.eligSalaryInput.value = state.salary;
+        els.eligExistingEmiInput.value = state.existingEmi;
+        updateEligibility();
+      });
+
+      els.applyEligToCalcBtn.addEventListener("click", () => {
+        const { maxLoan, rate, tenureYears } = updateEligibility();
+        if (maxLoan > 0) {
+          els.eligActionNotice.style.display = "none";
+          loadIntoMainCalculator(maxLoan, rate, tenureYears);
+          switchTab("calculator");
+        } else {
+          els.eligActionNotice.textContent = "Cannot apply: estimated maximum loan is zero. Increase monthly salary or lower existing EMIs first.";
+          els.eligActionNotice.style.display = "block";
+        }
+      });
+
+      els.salaryInput.addEventListener("input", () => {
+        state.salary = Math.max(0, Number(els.salaryInput.value) || 0);
+        updateAffordability();
+      });
+
+      els.existingEmiInput.addEventListener("input", () => {
+        state.existingEmi = Math.max(0, Number(els.existingEmiInput.value) || 0);
+        updateAffordability();
+      });
+
+      els.proposedEmiInput.addEventListener("input", () => {
+        state.autoSyncEmi = false;
+        els.autoSyncEmiCheck.checked = false;
+        state.proposedEmi = Math.max(0, Number(els.proposedEmiInput.value) || 0);
+        updateAffordability();
+      });
+
+      els.emergencySavingsInput.addEventListener("input", () => {
+        const raw = els.emergencySavingsInput.value.trim();
+        state.emergencySavings = raw === "" ? null : Math.max(0, Number(raw) || 0);
+        updateAffordability();
+      });
+
+      els.autoSyncEmiCheck.addEventListener("change", () => {
+        state.autoSyncEmi = els.autoSyncEmiCheck.checked;
+        if (state.autoSyncEmi && latestCalculation) {
+          state.proposedEmi = Math.round(latestCalculation.emi);
+          els.proposedEmiInput.value = state.proposedEmi;
+          updateAffordability();
+        }
+      });
+
+      els.syncProposedEmiBtn.addEventListener("click", () => {
+        if (latestCalculation) {
+          state.proposedEmi = Math.round(latestCalculation.emi);
+          els.proposedEmiInput.value = state.proposedEmi;
+          updateAffordability();
+        }
+      });
+
+      els.viewMonthBtn.addEventListener("click", () => {
+        state.scheduleView = "month";
+        els.viewMonthBtn.classList.add("active");
+        els.viewYearBtn.classList.remove("active");
+        if (latestCalculation) renderSchedule(latestCalculation);
+      });
+
+      els.viewYearBtn.addEventListener("click", () => {
+        state.scheduleView = "year";
+        els.viewYearBtn.classList.add("active");
+        els.viewMonthBtn.classList.remove("active");
+        if (latestCalculation) renderSchedule(latestCalculation);
+      });
+
+      els.yearFilterSelect.addEventListener("change", () => {
+        state.scheduleYearFilter = els.yearFilterSelect.value;
+        if (latestCalculation) renderSchedule(latestCalculation);
+      });
+
+      els.exportCsvBtn.addEventListener("click", () => {
+        if (!latestCalculation) return;
+        const rows = [["Month", "Year", "EMI", "Principal Paid", "Interest Paid", "Outstanding Balance"]];
+        latestCalculation.schedule.forEach(item => {
+          rows.push([
+            item.month,
+            item.year,
+            item.emi.toFixed(2),
+            item.principal.toFixed(2),
+            item.interest.toFixed(2),
+            item.balance.toFixed(2)
+          ]);
+        });
+        const csvContent = rows.map(r => r.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `LoanWise_Schedule_${state.currency}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      els.currencySelect.addEventListener("change", () => {
+        state.currency = els.currencySelect.value;
+        updateCurrencySymbols();
+        setBankFeeType(state.bankFeeType);
+        updateAll();
+      });
+
+      els.printSummaryBtn.addEventListener("click", () => {
+        window.print();
+      });
+
+      updateCurrencySymbols();
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
